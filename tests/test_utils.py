@@ -96,6 +96,30 @@ def test_pattern_match_dollar():
     assert (obs == [True, False]).all()
 
 
+@pytest.mark.parametrize(
+    "values, exp",
+    [
+        (["foo"], [0]),
+        (["baz"], []),
+        (["fo"], []),
+        (["fo*"], [0, 1]),
+        (["baz", "bar"], [2]),
+    ],
+)
+def test_pattern_match_return_codes(values, exp):
+    data = pd.Index(["foo", "foo2", "bar"])
+
+    obs = pattern_match(data, values, return_codes=True)
+    assert sorted(obs) == exp
+
+
+def test_pattern_match_return_codes_missing_value_skips_regex(monkeypatch):
+    # a value missing from `data` needs no regex scan
+    monkeypatch.setattr("pyam.utils.re", None)
+
+    assert pattern_match(pd.Index(["foo"]), ["bar"], return_codes=True) == []
+
+
 def test_pattern_regexp():
     data = pd.Series(["foo", "foa", "foo$"])
     values = ["fo.$"]

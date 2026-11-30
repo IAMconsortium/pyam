@@ -1,3 +1,7 @@
+# Next release
+
+- [#XXXX](https://github.com/IAMconsortium/pyam/pull/XXXX) Speed up `filter()` for values missing from the data
+
 # Release v4.0.1
 
 ## Highlights
