@@ -47,6 +47,7 @@ jobs:
           poetry add xlrd@2.0.1 --lock --group optional_io_formats
           poetry add xlsxwriter@3.0.5 --lock
           poetry add ixmp4@0.16.4 --lock
+          poetry add sqlalchemy@2.0.54 --lock
 
       #------------------------------------
       #  load cached venv if cache exists
