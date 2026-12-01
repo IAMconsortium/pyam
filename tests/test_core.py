@@ -110,10 +110,9 @@ def test_init_df_with_illegal_values_raises(test_pd_df, illegal_value):
     # index for user
     test_pd_df[2005] = [illegal_value, 1, 2]
 
-    # TODO remove special handling when dropping support for Python 3.10
-    hyphen = '"' if sys.version_info[0:2] <= (3, 10) else "'"
     msg = (
-        f".*string {hyphen}{illegal_value}{hyphen} in `data`:"
+        # using . around the illegal value because hyphens change between versions
+        f".*string .{illegal_value}. in `data`:"
         r"(\n.*){2}model_a.*scen_a.*World.*Primary Energy.*EJ/yr.*2005"
     )
     with pytest.raises(ValueError, match=msg):
