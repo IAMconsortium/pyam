@@ -566,7 +566,9 @@ def pattern_match(
                 codes.append(data.get_loc(s))
                 continue
             except KeyError:
-                pass
+                # without a wildcard, a value missing from `data` cannot match
+                if is_str(s) and not regexp and "*" not in s:
+                    continue
 
         if is_str(s):
             pattern = re.compile(escape_regexp(s) + "$" if not regexp else s)
