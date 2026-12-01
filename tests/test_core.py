@@ -1,4 +1,5 @@
 import logging
+import sys
 from datetime import datetime
 
 import numpy as np
@@ -108,8 +109,11 @@ def test_init_df_with_illegal_values_raises(test_pd_df, illegal_value):
     # values that cannot be cast to float should raise a value error and be specified by
     # index for user
     test_pd_df[2005] = [illegal_value, 1, 2]
+
+    # TODO remove special handling when dropping support for Python 3.10
+    hyphen = '"' if sys.version_info[0:2] <= (3, 10) else "'"
     msg = (
-        f".*string '{illegal_value}' in `data`:"
+        f".*string {hyphen}{illegal_value}{hyphen} in `data`:"
         r"(\n.*){2}model_a.*scen_a.*World.*Primary Energy.*EJ/yr.*2005"
     )
     with pytest.raises(ValueError, match=msg):
