@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,10 @@ from pyam.testing import assert_iamframe_equal
 from pyam.utils import IAMC_IDX, META_IDX
 
 from .conftest import IIASA_UNAVAILABLE, META_COLS, TEST_API, TEST_API_NAME
+
+# run IIASA legacy integration tests only on Python 3.13 on GitHub Actions
+if os.getenv("GITHUB_ACTIONS") == "true" and not sys.version_info[0:2] == (3, 13):
+    pytest.skip("Skipping tests in Github Actions", allow_module_level=True)
 
 if IIASA_UNAVAILABLE:
     pytest.skip("IIASA database API unavailable", allow_module_level=True)

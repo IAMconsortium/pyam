@@ -108,8 +108,10 @@ def test_init_df_with_illegal_values_raises(test_pd_df, illegal_value):
     # values that cannot be cast to float should raise a value error and be specified by
     # index for user
     test_pd_df[2005] = [illegal_value, 1, 2]
+
     msg = (
-        f'.*string "{illegal_value}" in `data`:'
+        # using . around the illegal value because hyphens change between versions
+        f".*string .{illegal_value}. in `data`:"
         r"(\n.*){2}model_a.*scen_a.*World.*Primary Energy.*EJ/yr.*2005"
     )
     with pytest.raises(ValueError, match=msg):
