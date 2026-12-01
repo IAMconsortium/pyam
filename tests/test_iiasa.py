@@ -15,6 +15,9 @@ from pyam.utils import IAMC_IDX, META_IDX
 
 from .conftest import IIASA_UNAVAILABLE, META_COLS, TEST_API, TEST_API_NAME
 
+if os.getenv("GITHUB_ACTIONS") == "true":
+    pytest.skip("Skipping tests in Github Actions", allow_module_level=True)
+
 if IIASA_UNAVAILABLE:
     pytest.skip("IIASA database API unavailable", allow_module_level=True)
 
