@@ -967,22 +967,28 @@ class IamDataFrame:
         values = self._data[self.slice(**kwargs)]
         if method is None and column != "value":
             values = values.reset_index(column)[column]
+
         if method is None:
             # raise an informative error if the downselected data is not unique
             # with regard to the index of the meta table
-            extra_levels = [n for n in values.index.names if n not in self.index.names]
-            if values.index.droplevel(extra_levels).duplicated().any():
-                varying = [
-                    n
-                    for n in extra_levels
-                    if values.index.get_level_values(n).nunique() > 1
+            values.index = values.index.droplevel(
+                [
+                    c
+                    for c in self.coordinates
+                    if values.index.get_level_values(c).nunique() == 1
                 ]
-                raise ValueError(
-                    "The downselected data has multiple entries per "
-                    f"{self.index.names} (non-unique in {varying}). Use more "
-                    "arguments to filter the data to a single value per scenario, "
-                    "or pass a `method` to aggregate."
+            )
+            unique_index = values.index.droplevel(
+                [c for c in self.coordinates if c in values.index.names]
+            )
+            duplicated = unique_index.duplicated(keep=False)
+            if any(duplicated):
+                raise_data_error(
+                    f"Values are not unique per {'-'.join(self.index.names)} index,"
+                    " use more filter-arguments or pass a `method` to aggregate",
+                    values[duplicated],
                 )
+            values.index = unique_index
         elif method is not None:
             if column == "value":
                 values = values.groupby(self.index.names)
