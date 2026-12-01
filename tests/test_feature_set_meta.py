@@ -160,9 +160,23 @@ def test_set_meta_from_data_nonunique(test_df):
     )
 
 
-def test_set_meta_from_data_nonunique_informative_error(test_df):
+@pytest.mark.parametrize(
+    "filter_args, description",
+    [
+        (
+            dict(variable="Primary Energy"),
+            "model    scenario  year\nmodel_a  scen_a    2005",
+        ),
+        (
+            dict(year=2010),
+            "model    scenario  variable.*\nmodel_a  scen_a    Primary Energy",
+        ),
+    ],
+)
+def test_set_meta_from_data_nonunique_informative_error(
+    test_df_year, filter_args, description
+):
     # the error message names the dimension(s) that are not unique
-    time_col = "year" if "year" in test_df.data.columns else "time"
-    match = rf"non-unique in \[.*'{time_col}'.*\].*filter.*`method`"
+    match = r"not unique .*\n" + description
     with pytest.raises(ValueError, match=match):
-        test_df.set_meta_from_data("fail", variable="Primary Energy")
+        test_df_year.set_meta_from_data("fail", **filter_args)
