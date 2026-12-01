@@ -255,6 +255,8 @@ def _agg_weight(data, weight, method, drop_negative_weights):
 
     col1 = data.index.names.difference(["region"])
     col2 = data.index.names.difference(["region", "variable", "unit"])
-    return (data * weight).groupby(col1).apply(
-        pd.Series.sum, skipna=False
-    ) / weight.groupby(col2).sum()
+    # sum of weighted data, NaN if any value in the group is NaN (`skipna=False`);
+    # `groupby.sum()` is vectorized, unlike `groupby.apply(pd.Series.sum, ...)`
+    grouped = (data * weight).groupby(col1)
+    weighted_sum = grouped.sum().where(grouped.count() == grouped.size())
+    return weighted_sum / weight.groupby(col2).sum()
