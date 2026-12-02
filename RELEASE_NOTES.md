@@ -1,7 +1,7 @@
 # Next release
 
 - [#1016](https://github.com/IAMconsortium/pyam/pull/1016) Speed up `filter()` for values missing from the data
-- [#XXXX](https://github.com/IAMconsortium/pyam/pull/1019) Speed up weighted `aggregate_region()`
+- [#1019](https://github.com/IAMconsortium/pyam/pull/1019) Speed up weighted `aggregate_region()` and fix it for a list of variables without `subregions`
 
 # Release v4.0.1
 

@@ -379,7 +379,8 @@ def test_aggregate_region_with_weights_inconsistent_index(
     assert caplog.records[idx].levelname == "WARNING"
 
 
-def test_aggregate_region_with_weights_multiple_variables():
+@pytest.mark.parametrize("pass_subregions", [True, False])
+def test_aggregate_region_with_weights_multiple_variables(pass_subregions):
     # weighted sum over regions for several models, variables and years, compared
     # with an explicit calculation, including one group with a dropped weight
     rng = np.random.default_rng(0)
@@ -404,7 +405,8 @@ def test_aggregate_region_with_weights_multiple_variables():
                     exp.append([model, "scen_a", "World", v, unit, y, value])
 
     df = IamDataFrame(pd.DataFrame(rows, columns=LONG_IDX + ["value"]))
-    obs = df.aggregate_region(list(units), weight="Weight", subregions=regions)
+    subregions = regions if pass_subregions else None
+    obs = df.aggregate_region(list(units), weight="Weight", subregions=subregions)
 
     assert len(obs) == 10  # 12 groups, (model_b, 2010) dropped for both variables
     assert_iamframe_equal(
