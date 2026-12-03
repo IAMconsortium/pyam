@@ -1,5 +1,6 @@
 # Next release
 
+- [#1020](https://github.com/IAMconsortium/pyam/pull/1020) Descriptive error non-unique index in `set_meta_from_data()`
 - [#1016](https://github.com/IAMconsortium/pyam/pull/1016) Speed up `filter()` for values missing from the data
 
 # Release v4.0.1
@@ -10,7 +11,7 @@
 
 ## Individual updates
 
-- [#1010](https://github.com/IAMconsortium/pyam/pull/1010) Add `.dropna` to `_format_data_to_series`⁠
+- [#1010](https://github.com/IAMconsortium/pyam/pull/1010) Add `.dropna` to `_format_data_to_series()`
 
 # Release v4.0.0
 
