@@ -28,6 +28,7 @@ The following persons contributed to the development of the |pyam| package:
 - Pino Mussak `@pmussak <https://github.com/pmussak>`_
 - David Almeida `@dc-almeida <https://github.com/dc-almeida>`_
 - Simon van Lierde `@simonvanlierde <https://github.com/simonvanlierde>`_
+- Abdullah Waheed `@abdullahwaheed0112 <https://github.com/abdullahwaheed0112>`_
 
 | The core maintenance of the |pyam| package is done by
   the *Scenario Services & Scientific Software* research theme
