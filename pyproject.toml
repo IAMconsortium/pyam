@@ -1,27 +1,19 @@
 [project]
 name = "pyam-iamc"
 description = "Analysis & visualization of integrated-assessment scenarios"
+# users who contributed at least 1000 lines and 10 PRs
 authors = [
     { name = "Matthew Gidden", email = "gidden@iiasa.ac.at" },
     { name = "Daniel Huppmann", email = "huppmann@iiasa.ac.at" },
     { name = "Zebedee Nicholls", email = "znicholls@unknown.com" },
-    { name = "Nikolay Kushin", email = "zikolach@unknown.com" },
-    { name = "Robin Lamboll", email = "Rlamboll@unknown.com" },
-    { name = "Oliver Fricko", email = "fricko@iiasa.ac.at" },
     { name = "Jonas Hörsch", email = "coroa@unknown.com" },
-    { name = "Paul Natsuo Kishimoto", email = "kishimot@iiasa.ac.at" },
-    { name = "Thorsten Burandt", email = "tburandt@unknown.com" },
-    { name = "Ross Ursino", email = "rossursino@unknown.com" },
-    { name = "Maik Budzinski", email = "mabudz@unknown.com" },
-    { name = "Jarmo Kikstra", email = "kikstra@iiasa.ac.at" },
-    { name = "Michael Pimmer", email = "fonfon@unknown.com" },
-    { name = "Patrick Jürgens", email = "pjuergens@unknown.com" },
-    { name = "Florian Maczek", email = "maczek@iiasa.ac.at" },
-    { name = "Laura Wienpahl", email = "LauWien@unknown.com" },
     { name = "Philip Hackstock", email = "hackstock@iiasa.ac.at" },
-    { name = "Pietro Monticone", email = "pitmonticone@unknown.com" },
-    { name = "Edward Byers", email = "byers@iiasa.ac.at" },
-    { name = "Fridolin Glatter", email = "glatter@iiasa.ac.at" },
+]
+# staff at the IIASA ECE Scenario Services team who actively respond to issues
+maintainers = [
+    { name = "Daniel Huppmann", email = "huppmann@iiasa.ac.at" },
+    { name = "Philip Hackstock", email = "hackstock@iiasa.ac.at" },
+    { name = "David Almeida", email = "almeida@iiasa.ac.at" },
 ]
 license = "Apache-2.0"
 readme = "README.md"
