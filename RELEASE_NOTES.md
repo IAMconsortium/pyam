@@ -1,18 +1,17 @@
-# Next release
-
-- [#1021](https://github.com/IAMconsortium/pyam/pull/1021) Support year columns given as a mix of int and str
-- [#1020](https://github.com/IAMconsortium/pyam/pull/1020) Descriptive error non-unique index in `set_meta_from_data()`
-- [#1016](https://github.com/IAMconsortium/pyam/pull/1016) Speed up `filter()` for values missing from the data
-- [#1019](https://github.com/IAMconsortium/pyam/pull/1019) Speed up weighted `aggregate_region()` and fix it for a list of variables without `subregions`
-
-# Release v4.0.1
+# Release v4.1.0
 
 ## Highlights
 
-- Patching a utility function to restore pre-pandas 3.x behaviour that removes NA values
+- Performance improvements when filtering and aggregating regional data with weights
+- Reworking of error messages when setting meta-indicators from data
+- Handling of inconsistent types of column headers when parsing wide dataframes
 
 ## Individual updates
 
+- [#1021](https://github.com/IAMconsortium/pyam/pull/1021) Support year columns given as a mix of `int` and `str`
+- [#1020](https://github.com/IAMconsortium/pyam/pull/1020) Descriptive error non-unique index in `set_meta_from_data()`
+- [#1016](https://github.com/IAMconsortium/pyam/pull/1016) Speed up `filter()` for values missing from the data
+- [#1019](https://github.com/IAMconsortium/pyam/pull/1019) Speed up weighted `aggregate_region()`
 - [#1010](https://github.com/IAMconsortium/pyam/pull/1010) Add `.dropna` to `_format_data_to_series()`
 
 # Release v4.0.0
