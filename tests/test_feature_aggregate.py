@@ -379,6 +379,41 @@ def test_aggregate_region_with_weights_inconsistent_index(
     assert caplog.records[idx].levelname == "WARNING"
 
 
+@pytest.mark.parametrize("pass_subregions", [True, False])
+def test_aggregate_region_with_weights_multiple_variables(pass_subregions):
+    # weighted sum over regions for several models, variables and years, compared
+    # with an explicit calculation, including one group with a dropped weight
+    rng = np.random.default_rng(0)
+    regions, years = ["reg_a", "reg_b", "reg_c"], [2005, 2010, 2015]
+    units = {"Price|A": "USD/t", "Price|B": "USD/GJ"}
+    rows, exp = [], []
+    for model in ["model_a", "model_b"]:
+        w = rng.uniform(1, 5, (3, 3))
+        if model == "model_b":
+            w[1, 1] = -1  # negative weight (reg_b, 2010) is dropped, group is NaN
+        for i, r in enumerate(regions):
+            for j, y in enumerate(years):
+                rows.append([model, "scen_a", r, "Weight", "EJ/yr", y, w[i, j]])
+        for v, unit in units.items():
+            x = rng.uniform(1, 9, (3, 3))
+            for i, r in enumerate(regions):
+                for j, y in enumerate(years):
+                    rows.append([model, "scen_a", r, v, unit, y, x[i, j]])
+            for j, y in enumerate(years):
+                if (w[:, j] > 0).all():
+                    value = (x[:, j] * w[:, j]).sum() / w[:, j].sum()
+                    exp.append([model, "scen_a", "World", v, unit, y, value])
+
+    df = IamDataFrame(pd.DataFrame(rows, columns=LONG_IDX + ["value"]))
+    subregions = regions if pass_subregions else None
+    obs = df.aggregate_region(list(units), weight="Weight", subregions=subregions)
+
+    assert len(obs) == 10  # 12 groups, (model_b, 2010) dropped for both variables
+    assert_iamframe_equal(
+        obs, IamDataFrame(pd.DataFrame(exp, columns=LONG_IDX + ["value"]))
+    )
+
+
 def test_aggregate_region_with_weights_raises(simple_df):
     # carbon price shouldn't be summed but be weighted by emissions
     v = "Price|Carbon"
