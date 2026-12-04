@@ -126,9 +126,7 @@ def _aggregate_region(
     if weight is None:
         subregions = subregions or df._all_other_regions(region, variable)
     else:
-        subregions = subregions or df._all_other_regions(
-            region, to_list(variable) + [weight]
-        )
+        subregions = subregions or df._all_other_regions(region, [variable, weight])
 
     if not len(subregions):
         logger.warning(
