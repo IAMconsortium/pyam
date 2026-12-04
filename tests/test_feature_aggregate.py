@@ -262,7 +262,8 @@ def test_aggregate_region_with_subregions(simple_df, variable):
         (["Price|Carbon", "Emissions|CO2"], pd.concat([PRICE_MAX_DF, CO2_MAX_DF])),
     ),
 )
-def test_aggregate_region_with_other_method(simple_df, variable, data):
+@pytest.mark.parametrize("method", ("max", np.max))
+def test_aggregate_region_with_other_method(simple_df, variable, data, method):
     # use other method (max) both as string and passing the function
     _df = data.copy()
     if simple_df.time_col == "time":
@@ -270,9 +271,8 @@ def test_aggregate_region_with_other_method(simple_df, variable, data):
         _df.rename({"year": "time"}, axis="columns", inplace=True)
 
     exp = IamDataFrame(_df, meta=simple_df.meta).filter(region="World")
-    for m in ["max", np.max]:
-        obs = simple_df.aggregate_region(variable, method=m)
-        assert_iamframe_equal(obs, exp)
+    obs = simple_df.aggregate_region(variable, method=method)
+    assert_iamframe_equal(obs, exp)
 
 
 def test_aggregate_region_with_components(simple_df):
