@@ -321,10 +321,10 @@ def _intuit_column_groups(df, index, include_index=False):  # noqa: C901
 
         if year_cols and not time_cols:
             time_col = "year"
-            data_cols = sorted(year_cols)
+            data_cols = sorted(year_cols, key=int)
         else:
             time_col = "time"
-            data_cols = sorted(year_cols) + sorted(time_cols)
+            data_cols = sorted(year_cols, key=int) + sorted(time_cols)
         if not data_cols:
             raise ValueError("No time domain in the data.")
 

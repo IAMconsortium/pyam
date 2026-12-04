@@ -135,6 +135,16 @@ def test_init_df_with_float_cols(test_pd_df):
     pdt.assert_series_equal(obs[2005], test_pd_df[2005])
 
 
+def test_init_df_with_mixed_int_str_year_cols(test_pd_df):
+    # year columns given partly as int and partly as str (see issue #670)
+    _test_df = test_pd_df.rename(columns={2010: "2010"})
+    obs = IamDataFrame(_test_df)
+    assert obs.year == [2005, 2010]
+    pdt.assert_frame_equal(
+        obs.timeseries(), test_pd_df.set_index(IAMC_IDX), check_column_type=False
+    )
+
+
 def test_init_df_from_timeseries(test_df):
     df = IamDataFrame(test_df.timeseries())
     pdt.assert_frame_equal(df.timeseries(), test_df.timeseries())
