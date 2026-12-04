@@ -98,7 +98,7 @@ def _aggregate_recursive(df, variable, recursive):
     return pd.concat(data_list)
 
 
-def _aggregate_region(
+def _aggregate_region(  # noqa: C901
     df,
     variable,
     region,
@@ -114,16 +114,19 @@ def _aggregate_region(
             "Aggregating by list of variables with components is not supported."
         )
 
-    if weight is not None and components is not False:
-        raise ValueError("Using weights and components in one operation not supported.")
-
     # default subregions to all regions other than `region`
     if weight is None:
         subregions = subregions or df._all_other_regions(region, variable)
     else:
-        subregions = subregions or df._all_other_regions(
-            region, to_list(variable) + [weight]
-        )
+        if components is not False:
+            raise ValueError(
+                "Using weights and components in one operation not supported."
+            )
+        if not is_str(variable):
+            raise ValueError(
+                "Using multiple variables and weights in one operation not supported."
+            )
+        subregions = subregions or df._all_other_regions(region, [variable, weight])
 
     if not len(subregions):
         logger.warning(
@@ -260,5 +263,6 @@ def _agg_weight(data, weight, method, drop_negative_weights):
     # sum of weighted data, NaN if any value in the group is NaN (`skipna=False`);
     # `groupby.sum()` is vectorized, unlike `groupby.apply(pd.Series.sum, ...)`
     grouped = (data * weight).groupby(col1)
+    # TODO use `sum(skipna=False)` instead of `where()` when pandas>3.0 required
     weighted_sum = grouped.sum().where(grouped.count() == grouped.size())
     return weighted_sum / weight.groupby(col2).sum()
