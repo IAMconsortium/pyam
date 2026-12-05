@@ -145,6 +145,14 @@ def test_init_df_with_mixed_int_str_year_cols(test_pd_df):
     )
 
 
+@pytest.mark.parametrize("header", [True, False, np.True_])
+def test_init_df_with_bool_column_header_raises(test_pd_df, header):
+    # a boolean column header must not be cast to year 0 or 1 (see issue #1023)
+    _test_df = test_pd_df.rename(columns={2005: header})
+    with pytest.raises(ValueError, match="Invalid column header"):
+        IamDataFrame(_test_df)
+
+
 def test_init_df_from_timeseries(test_df):
     df = IamDataFrame(test_df.timeseries())
     pdt.assert_frame_equal(df.timeseries(), test_df.timeseries())
