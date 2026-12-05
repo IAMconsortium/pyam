@@ -304,6 +304,10 @@ def _intuit_column_groups(df, index, include_index=False):  # noqa: C901
         cols = [c for c in existing_cols if c not in index + REQUIRED_COLS]
         year_cols, time_cols, extra_cols = [], [], []
         for i in cols:
+            # boolean headers are ambiguous (`int(True) == 1`), so raise an error
+            if isinstance(i, (bool, np.bool_)):
+                raise ValueError(f"Invalid column header in timeseries data: {i!r}")
+
             # if the column name can be cast to integer, assume it's a year column
             try:
                 int(i)
