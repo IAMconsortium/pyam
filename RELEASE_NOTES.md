@@ -8,6 +8,7 @@
 
 ## Individual updates
 
+- [#1026](https://github.com/IAMconsortium/pyam/pull/1026) Raise an error when a wide dataframe has a boolean column header
 - [#1021](https://github.com/IAMconsortium/pyam/pull/1021) Support year columns given as a mix of `int` and `str`
 - [#1020](https://github.com/IAMconsortium/pyam/pull/1020) Descriptive error non-unique index in `set_meta_from_data()`
 - [#1016](https://github.com/IAMconsortium/pyam/pull/1016) Speed up `filter()` for values missing from the data
