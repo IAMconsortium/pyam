@@ -34,6 +34,9 @@ REQUIRED_COLS = ["region", "variable", "unit"]
 # illegal terms for data/meta column names to prevent attribute conflicts
 ILLEGAL_COLS = ["data", "meta", "level", "exclude", "measurand", ""]
 
+# formatting characters (line break, carriage return, tab) are not allowed in labels
+FORMATTING_CHARS = re.compile(r"[\n\r\t]")
+
 # dictionary to translate column count to Excel column names
 NUMERIC_TO_STR = dict(
     zip(
@@ -357,8 +360,22 @@ def _format_data_to_series(df, index):
     return df, time_col, extra_cols
 
 
+def find_formatting_chars(labels):
+    """Return all str-labels that contain a line break, carriage return or tab"""
+    return [i for i in labels if isinstance(i, str) and FORMATTING_CHARS.search(i)]
+
+
 def _check_data(df, time_col):
-    """Validate data series for infinite values, duplicates, and emptiness"""
+    """Validate data series for formatting characters, infinite values, duplicates,
+    and emptiness"""
+
+    # check that dimension values do not contain line breaks or tabs
+    for name in df.index.names:
+        if illegal := find_formatting_chars(get_index_levels(df.index, name)):
+            raise ValueError(
+                "Illegal formatting characters (line break or tab) "
+                f"in `data` for dimension '{name}': {illegal}"
+            )
 
     # check for infinite values
     inf_rows = np.isinf(df)

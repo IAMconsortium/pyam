@@ -64,6 +64,7 @@ from pyam.utils import (
     META_IDX,
     adjust_log_level,
     compare_year_time,
+    find_formatting_chars,
     format_data,
     format_n,
     get_excel_file_with_kwargs,
@@ -883,6 +884,12 @@ class IamDataFrame:
                     "Illegal columns in `meta`: '" + "', '".join(illegal_cols) + "'"
                 )
 
+            if illegal_cols := find_formatting_chars(meta.columns):
+                raise ValueError(
+                    "Illegal formatting characters (line break or tab) "
+                    f"in `meta` column names: {illegal_cols}"
+                )
+
             if meta.index.names != self.meta.index.names:
                 # catch Model, Scenario instead of model, scenario
                 meta = meta.rename(
@@ -902,6 +909,12 @@ class IamDataFrame:
             raise ValueError(f"Column '{name}' already exists in `data`.")
         if name in ILLEGAL_COLS:
             raise ValueError(f"Name '{name}' is illegal for meta indicators.")
+
+        if find_formatting_chars([name]):
+            raise ValueError(
+                "Illegal formatting characters (line break or tab) "
+                f"in `meta` column name: {[name]}"
+            )
 
         # check if meta has a valid index and use it for further workflow
         if (
