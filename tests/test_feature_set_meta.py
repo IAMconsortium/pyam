@@ -180,3 +180,16 @@ def test_set_meta_from_data_nonunique_informative_error(
     match = r"not unique .*\n" + description
     with pytest.raises(ValueError, match=match):
         test_df_year.set_meta_from_data("fail", **filter_args)
+
+
+@pytest.mark.parametrize("char", ["\n", "\t"])
+def test_set_meta_name_with_formatting_chars_raises(test_df, char):
+    # line breaks and tabs are not allowed in meta column names (see issue #958)
+    with pytest.raises(ValueError, match="Illegal formatting characters"):
+        test_df.set_meta(1, f"foo{char}bar")
+
+
+def test_set_meta_dataframe_with_formatting_chars_raises(test_df):
+    meta = pd.DataFrame({"foo\nbar": [1, 2]}, index=test_df.meta.index)
+    with pytest.raises(ValueError, match="Illegal formatting characters"):
+        test_df.set_meta(meta)

@@ -145,6 +145,29 @@ def test_init_df_with_mixed_int_str_year_cols(test_pd_df):
     )
 
 
+@pytest.mark.parametrize("char", ["\n", "\t", "\r"])
+@pytest.mark.parametrize("dimension", IAMC_IDX)
+def test_init_df_with_formatting_chars_in_dimension_raises(test_pd_df, dimension, char):
+    # line breaks and tabs are not allowed in dimension values (see issue #958)
+    test_pd_df.loc[0, dimension] = f"foo{char}bar"
+    msg = f"Illegal formatting characters .* in `data` for dimension '{dimension}'"
+    with pytest.raises(ValueError, match=msg):
+        IamDataFrame(test_pd_df)
+
+
+def test_init_df_with_formatting_chars_in_extra_col_raises(test_pd_df):
+    test_pd_df["extra"] = ["a", "b\tc", "d"]
+    with pytest.raises(ValueError, match="for dimension 'extra'"):
+        IamDataFrame(test_pd_df)
+
+
+def test_init_df_with_formatting_chars_in_multiindex_raises(test_pd_df):
+    # test the fast-pass for data that has the index as a pd.MultiIndex
+    test_pd_df.loc[0, "variable"] = "foo\nbar"
+    with pytest.raises(ValueError, match="for dimension 'variable'"):
+        IamDataFrame(test_pd_df.set_index(IAMC_IDX))
+
+
 def test_init_df_from_timeseries(test_df):
     df = IamDataFrame(test_df.timeseries())
     pdt.assert_frame_equal(df.timeseries(), test_df.timeseries())
