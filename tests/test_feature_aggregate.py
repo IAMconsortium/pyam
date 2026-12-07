@@ -386,11 +386,11 @@ def test_aggregate_region_with_weights_multiple_vars(simple_df):
     w = "Emissions|CO2"
 
     # add a second variable that is simply twice the value of `Price|Carbon`
-    simple_df = simple_df.append(simple_df.multiply(v, 2, v2, ignore_units="USD/tCO2"))
+    df = simple_df.append(simple_df.multiply(v, 2, v2, ignore_units="USD/tCO2"))
 
     # test the full dataset
-    exp = simple_df.filter(variable=[v, v2], region="World")
-    assert_iamframe_equal(simple_df.aggregate_region([v, v2], weight=w), exp)
+    exp = df.filter(variable=[v, v2], region="World")
+    assert_iamframe_equal(df.aggregate_region([v, v2], weight=w), exp)
 
 
 def test_aggregate_region_with_weights_raises(simple_df):
