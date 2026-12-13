@@ -1,3 +1,7 @@
+# Unreleased
+
+- Support explicit Excel sheet selectors for single-sheet workbooks ([#878](https://github.com/IAMconsortium/pyam/issues/878)).
+
 # Release v4.1.0
 
 ## Highlights

@@ -124,28 +124,27 @@ def get_excel_file_with_kwargs(path, **kwargs):
     return pd.ExcelFile(path, **excel_file_kwargs), kwargs
 
 
-def read_pandas(path, sheet_name=["data*", "Data*"], *args, **kwargs):
-    """Read a file and return a pandas.DataFrame"""
+def read_pandas(
+    path, sheet_name=None, *args, default_sheet_name=("data*", "Data*"), **kwargs
+):
+    """Read a file and return a pandas.DataFrame."""
 
     if isinstance(path, Path) and path.suffix == ".csv":
         return pd.read_csv(path, *args, **kwargs)
 
     xlfile, kwargs = get_excel_file_with_kwargs(path, **kwargs)
     with xlfile as xl:
-        # reading multiple sheets
-        sheet_names = pd.Series(xl.sheet_names)
-        if len(sheet_names) > 1:
-            sheets = kwargs.pop("sheet_name", sheet_name)
-            # apply pattern-matching for sheet names (use * as wildcard)
-            sheets = sheet_names[pattern_match(sheet_names, values=sheets)]
-            if sheets.empty:
-                raise ValueError(f"Sheet(s) '{sheet_name}' not found in file '{path}'.")
-
-            df = pd.concat([xl.parse(s, *args, **kwargs) for s in sheets])
-
-        # read single sheet (if only one exists in file) ignoring sheet name
-        else:
+        if sheet_name is None and len(xl.sheet_names) == 1:
             df = pd.read_excel(xl, *args, **kwargs)
+        else:
+            selector = default_sheet_name if sheet_name is None else sheet_name
+            sheet_names = pd.Series(xl.sheet_names)
+            sheets = sheet_names[pattern_match(sheet_names, values=selector)]
+            if sheets.empty:
+                raise ValueError(f"Sheet(s) '{selector}' not found in file '{path}'.")
+            df = pd.concat(
+                [pd.read_excel(xl, sheet, *args, **kwargs) for sheet in sheets]
+            )
 
     # remove unnamed and empty columns, and rows were all values are nan
     def is_empty(name, s):

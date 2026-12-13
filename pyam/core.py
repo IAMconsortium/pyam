@@ -117,13 +117,14 @@ class IamDataFrame:
     R-style integer column headers (i.e., `X2015`) are acceptable.
 
     When initializing an :class:`IamDataFrame` from an xlsx file,
-    |pyam| will per default parse all sheets starting with 'data' or 'Data'
+    |pyam| reads the only sheet in a single-sheet workbook by default. For a
+    workbook with multiple sheets, it reads all sheets starting with 'data' or 'Data'
     for timeseries and a sheet 'meta' to populate the respective table.
-    Sheet names can be specified with kwargs :code:`sheet_name` ('data')
-    and :code:`meta_sheet_name` ('meta'), where
-    values can be a string or a list and '*' is interpreted as a wildcard.
-    Calling the class with :code:`meta_sheet_name=False` will
-    skip the import of the 'meta' table.
+    With :code:`sheet_name`, specify a sheet name or a list of names for the
+    timeseries. '*' is interpreted as a wildcard. A selector that matches no sheet
+    raises an error, including for a single-sheet workbook. A custom
+    :code:`meta_sheet_name` names the metadata sheet, and :code:`meta_sheet_name=False`
+    skips metadata import.
 
     When initializing an :class:`IamDataFrame` from an object that is already
     an :class:`IamDataFrame` instance, the new object will be hard-linked to
@@ -2681,7 +2682,7 @@ class IamDataFrame:
         df = swap_year_for_time(self) if self.time_domain == "year" else self
         return to_xarray(df._data, df.meta)
 
-    def load_meta(self, path, sheet_name="meta", ignore_conflict=False, **kwargs):
+    def load_meta(self, path, sheet_name=None, ignore_conflict=False, **kwargs):
         """Load 'meta' indicators from file
 
         Parameters
@@ -2689,7 +2690,8 @@ class IamDataFrame:
         path : str, :class:`pathlib.Path` or :class:`pandas.ExcelFile`
             A valid path or instance of an xlsx or csv file
         sheet_name : str, optional
-            Name of the sheet to be parsed (if xlsx)
+            Name of the Excel sheet to parse. If omitted, use the only sheet
+            in a single-sheet workbook or 'meta' in a multi-sheet workbook.
         ignore_conflict : bool, optional
             If `True`, values in `path` take precedence over existing `meta`.
             If `False`, raise an error in case of conflicts.
@@ -2699,7 +2701,9 @@ class IamDataFrame:
 
         # load from file
         path = path if isinstance(path, pd.ExcelFile) else Path(path)
-        meta = read_pandas(path, sheet_name=sheet_name, **kwargs)
+        meta = read_pandas(
+            path, sheet_name=sheet_name, default_sheet_name="meta", **kwargs
+        )
 
         # cast index-column headers to lower-case, check that required index exists
         meta = meta.rename(columns={i.capitalize(): i for i in META_IDX})
@@ -2710,7 +2714,10 @@ class IamDataFrame:
 
         # skip import of meta indicators if no rows in meta
         if not len(meta.index):
-            logger.warning(f"No scenarios found in sheet {sheet_name}")
+            source = (
+                f"sheet {sheet_name}" if sheet_name is not None else "metadata input"
+            )
+            logger.warning(f"No scenarios found in {source}")
             return
 
         # set index, check consistency between existing index and meta
