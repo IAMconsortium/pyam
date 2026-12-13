@@ -102,6 +102,7 @@ def test_io_xlsx(test_df, meta_args, tmpdir):
     "sheets, sheetname",
     [
         [["data1", "Data2"], {}],
+        [["data1", "Data2"], dict(sheet_name=None)],
         [["data1", "data2"], dict(sheet_name="data*")],
         [["data1", "foo"], dict(sheet_name=["data*", "foo"])],
     ],
@@ -120,6 +121,24 @@ def test_io_xlsx_multiple_data_sheets(test_df, sheets, sheetname, tmpdir):
 
     # assert that IamDataFrame instances are equal
     assert_iamframe_equal(test_df, import_df)
+
+
+@pytest.mark.parametrize("selector", ["February", ["Feb*", "March"]])
+def test_io_xlsx_single_sheet_rejects_unmatched_selector(test_df, tmp_path, selector):
+    file = tmp_path / "one_sheet.xlsx"
+    test_df.to_excel(file, sheet_name="January", include_meta=False)
+
+    with pytest.raises(ValueError, match="Sheet.*not found"):
+        IamDataFrame(file, sheet_name=selector)
+
+
+@pytest.mark.parametrize("kwargs", [{}, {"sheet_name": None}, {"sheet_name": "Jan*"}])
+def test_io_xlsx_single_nonstandard_sheet_is_read(test_df, tmp_path, kwargs):
+    file = tmp_path / "one_sheet.xlsx"
+    test_df.to_excel(file, sheet_name="January", include_meta=False)
+
+    result = IamDataFrame(file, **kwargs)
+    pd.testing.assert_frame_equal(test_df.data, result.data)
 
 
 @pytest.mark.skipif(not has_xlrd, reason="Package 'xlrd' not installed.")
@@ -208,6 +227,7 @@ def test_init_df_with_na_column_raises(test_pd_df, tmpdir):
     [
         ("meta", {}, False),
         ("meta", dict(sheet_name="meta"), False),
+        ("foo", {}, False),
         ("foo", dict(sheet_name="foo"), False),
         ("foo", dict(sheet_name="foo"), True),
     ],
@@ -226,9 +246,31 @@ def test_load_meta_xlsx(test_pd_df, sheet_name, init_args, rename, tmpdir):
 
     # initialize a new IamDataFrame and load meta from file
     obs = IamDataFrame(test_pd_df)
-    obs.load_meta(file)
+    obs.load_meta(file, **init_args)
 
     assert_iamframe_equal(obs, exp)
+
+
+def test_load_meta_xlsx_multiple_sheets_uses_meta_by_default(test_pd_df, tmp_path):
+    file = tmp_path / "multiple_meta_sheets.xlsx"
+    table = META_DF.reset_index()
+    with pd.ExcelWriter(file) as writer:
+        table.assign(number=999).to_excel(writer, sheet_name="Other", index=False)
+        table.to_excel(writer, sheet_name="meta", index=False)
+
+    frame = IamDataFrame(test_pd_df)
+    frame.load_meta(file)
+
+    pd.testing.assert_frame_equal(frame.meta, META_DF)
+
+
+def test_load_meta_xlsx_single_sheet_rejects_unmatched_selector(test_pd_df, tmp_path):
+    file = tmp_path / "one_meta_sheet.xlsx"
+    META_DF.reset_index().to_excel(file, sheet_name="Indicators", index=False)
+    frame = IamDataFrame(test_pd_df)
+
+    with pytest.raises(ValueError, match="Sheet.*not found"):
+        frame.load_meta(file, sheet_name="February")
 
 
 @pytest.mark.parametrize("rename", [True, False])
