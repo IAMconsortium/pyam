@@ -61,3 +61,32 @@ def test_learning_rate_empty(append):
     else:
         obs = TEST_DF.compute.learning_rate("Learning Rate", "foo", "Cap")
         assert obs.empty
+
+
+def test_learning_rate_mismatched_years():
+    """Changes of performance and experience are computed over the same periods"""
+    df = IamDataFrame(
+        pd.DataFrame(
+            [
+                # cost data for 2005 and 2015 only, capacity for all three years
+                ["model_a", "scen_a", "World", "Cap", "GW", 1, 2, 4],
+                ["model_a", "scen_a", "World", "Cost", "US$2010/kW", 1, None, 0.25],
+                # a non-positive value is dropped before computing the rate
+                ["model_a", "scen_b", "World", "Cap", "GW", 1, 0, 4],
+                ["model_a", "scen_b", "World", "Cost", "US$2010/kW", 1, 0.5, 0.25],
+            ],
+            columns=IAMC_IDX + [2005, 2010, 2015],
+        )
+    )
+    # in both scenarios, the cost halves with each doubling of capacity
+    exp = IamDataFrame(
+        pd.DataFrame(
+            [
+                ["model_a", "scen_a", "World", "Learning Rate", "", 0.5],
+                ["model_a", "scen_b", "World", "Learning Rate", "", 0.5],
+            ],
+            columns=IAMC_IDX + [2005],
+        )
+    )
+    obs = df.compute.learning_rate("Learning Rate", "Cost", "Cap")
+    assert_iamframe_equal(exp, obs)
