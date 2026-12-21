@@ -302,6 +302,31 @@ def test_rename_append(test_df):
     pdt.assert_series_equal(obs.exclude, exp)
 
 
+@pytest.mark.parametrize("append", [False, True])
+def test_rename_year(test_df_year, append):
+    original = test_df_year.timeseries()
+    result = test_df_year.rename(year={2005: 2015}, append=append)
+
+    expected = original.copy()
+    expected[2015] = expected[2005]
+    if not append:
+        expected = expected.drop(columns=2005)
+
+    pdt.assert_frame_equal(result.timeseries(), expected.sort_index(axis=1))
+    assert result.year == sorted(expected.columns)
+    pdt.assert_frame_equal(test_df_year.timeseries(), original)
+
+
+def test_rename_missing_year(test_df_year):
+    result = test_df_year.rename(year={1995: 2015})
+    pdt.assert_frame_equal(result.timeseries(), test_df_year.timeseries())
+
+
+def test_rename_year_collision(test_df_year):
+    with pytest.raises(ValueError, match="Conflicting data rows"):
+        test_df_year.rename(year={2005: 2010})
+
+
 def test_rename_duplicates():
     mapping = {"variable": {"test_1": "test_3"}}
     pytest.raises(ValueError, RENAME_DF.rename, **mapping)

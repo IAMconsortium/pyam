@@ -55,7 +55,7 @@ def replace_index_values(df, name, mapping, rows=None):
     if rows is not None and not all(rows):
         _levels = pd.Series(index.get_level_values(n))
         renamed_index = replace_index_values(index[rows], name, mapping)
-        _levels[rows] = list(renamed_index.get_level_values(n))
+        _levels[rows] = renamed_index.get_level_values(n)
         _unique_levels = pd.Index(_levels.unique())
 
         return append_index_level(
