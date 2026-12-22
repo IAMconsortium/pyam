@@ -63,8 +63,8 @@ from pyam.utils import (
     ILLEGAL_COLS,
     META_IDX,
     adjust_log_level,
+    check_formatting_chars,
     compare_year_time,
-    find_formatting_chars,
     format_data,
     format_n,
     get_excel_file_with_kwargs,
@@ -884,12 +884,6 @@ class IamDataFrame:
                     "Illegal columns in `meta`: '" + "', '".join(illegal_cols) + "'"
                 )
 
-            if illegal_cols := find_formatting_chars(meta.columns):
-                raise ValueError(
-                    "Illegal formatting characters (line break or tab) "
-                    f"in `meta` column names: {illegal_cols}"
-                )
-
             if meta.index.names != self.meta.index.names:
                 # catch Model, Scenario instead of model, scenario
                 meta = meta.rename(
@@ -898,6 +892,7 @@ class IamDataFrame:
 
             meta = meta.loc[self.meta.index.intersection(meta.index)]
             meta.index = meta.index.remove_unused_levels()
+            _check_meta_formatting_chars(meta)
             self.meta = merge_meta(meta, self.meta, ignore_conflict=True)
             return
 
@@ -910,11 +905,7 @@ class IamDataFrame:
         if name in ILLEGAL_COLS:
             raise ValueError(f"Name '{name}' is illegal for meta indicators.")
 
-        if find_formatting_chars([name]):
-            raise ValueError(
-                "Illegal formatting characters (line break or tab) "
-                f"in `meta` column name: {name}"
-            )
+        check_formatting_chars([name], "`meta` column name")
 
         # check if meta has a valid index and use it for further workflow
         if (
@@ -926,7 +917,9 @@ class IamDataFrame:
 
         # if no valid index is provided, add meta as new column `name` and exit
         if index is None:
-            self.meta[name] = list(meta) if is_list_like(meta) else meta
+            values = list(meta) if is_list_like(meta) else [meta]
+            check_formatting_chars(values, f"`meta` column '{name}'")
+            self.meta[name] = values if is_list_like(meta) else meta
             return
 
         # use meta.index if index arg is an IamDataFrame
@@ -955,6 +948,8 @@ class IamDataFrame:
         diff = meta.index.difference(self.meta.index)
         if not diff.empty:
             raise ValueError(f"Adding meta for non-existing scenarios:\n{diff}")
+
+        check_formatting_chars(meta[name].unique(), f"`meta` column '{name}'")
 
         if name in self.meta.columns:
             self.meta[name] = meta[name].combine_first(self.meta[name])
@@ -2746,6 +2741,8 @@ class IamDataFrame:
             )
             meta = meta.loc[self.meta.index.intersection(meta.index)]
 
+        _check_meta_formatting_chars(meta)
+
         # in pyam < 2.0, an "exclude" columns was part of the `meta` attribute
         # this section ensures compatibility with xlsx files created with pyam < 2.0
         if "exclude" in meta.columns:
@@ -2760,6 +2757,13 @@ class IamDataFrame:
 
         # merge imported meta indicators
         self.meta = merge_meta(meta, self.meta, ignore_conflict=ignore_conflict)
+
+
+def _check_meta_formatting_chars(meta):
+    """Validate meta column names and string values for formatting characters"""
+    check_formatting_chars(meta.columns, "`meta` column names")
+    for col in meta.columns:
+        check_formatting_chars(meta[col].unique(), f"`meta` column '{col}'")
 
 
 def _meta_idx(data):

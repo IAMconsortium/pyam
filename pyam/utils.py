@@ -369,24 +369,23 @@ def find_formatting_chars(labels):
     return [i for i in labels if isinstance(i, str) and FORMATTING_CHARS.search(i)]
 
 
+def check_formatting_chars(labels, description):
+    """Raise ValueError if any str-label contains a line break or tab"""
+    if illegal := find_formatting_chars(labels):
+        raise ValueError(
+            f"Formatting characters (line break or tab) in {description}: "
+            + ", ".join(repr(i) for i in illegal)
+        )
+
+
 def _check_data(df, time_col):
     """Validate data series for formatting characters, infinite values, duplicates,
     and emptiness"""
 
-    # check that column names do not contain line breaks or tabs
-    if illegal := find_formatting_chars(df.index.names):
-        raise ValueError(
-            "Formatting characters (line break or tab) in column names: "
-            + ", ".join(repr(i) for i in illegal)
-        )
-
-    # check that dimension values do not contain line breaks or tabs
+    # check that column names and dimension values do not contain line breaks or tabs
+    check_formatting_chars(df.index.names, "column names")
     for name in df.index.names:
-        if illegal := find_formatting_chars(get_index_levels(df.index, name)):
-            raise ValueError(
-                f"Formatting characters (line break or tab) in '{name}' columns: "
-                + ", ".join(repr(i) for i in illegal)
-            )
+        check_formatting_chars(get_index_levels(df.index, name), f"'{name}' columns")
 
     # check for infinite values
     inf_rows = np.isinf(df)
