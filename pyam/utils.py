@@ -377,8 +377,8 @@ def _check_data(df, time_col):
     for name in df.index.names:
         if illegal := find_formatting_chars(get_index_levels(df.index, name)):
             raise ValueError(
-                "Illegal formatting characters (line break or tab) "
-                f"in `data` for dimension '{name}': {illegal}"
+                f"Formatting characters (line break or tab) in '{name}' columns: "
+                + ", ".join(repr(i) for i in illegal)
             )
 
     # check for infinite values

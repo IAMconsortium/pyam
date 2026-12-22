@@ -913,7 +913,7 @@ class IamDataFrame:
         if find_formatting_chars([name]):
             raise ValueError(
                 "Illegal formatting characters (line break or tab) "
-                f"in `meta` column name: {[name]}"
+                f"in `meta` column name: {name}"
             )
 
         # check if meta has a valid index and use it for further workflow
