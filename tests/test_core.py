@@ -168,6 +168,27 @@ def test_init_df_with_formatting_chars_in_multiindex_raises(test_pd_df):
         IamDataFrame(test_pd_df.set_index(IAMC_IDX))
 
 
+@pytest.mark.parametrize("col", ["foo\nbar", "foo\tbar"])
+def test_init_long_df_with_formatting_chars_in_col_name_raises(test_df, col):
+    _df = test_df.data.copy()
+    _df[col] = "a"
+    with pytest.raises(ValueError, match="Formatting characters .* in column names"):
+        IamDataFrame(_df)
+
+
+def test_init_wide_df_with_formatting_chars_in_col_name_raises(test_pd_df):
+    test_pd_df["foo\tbar"] = ["a", "b", "c"]
+    with pytest.raises(ValueError, match="Formatting characters .* in column names"):
+        IamDataFrame(test_pd_df)
+
+
+def test_init_multiindex_with_formatting_chars_in_col_name_raises(test_pd_df):
+    test_pd_df["foo\nbar"] = ["a", "b", "c"]
+    _df = test_pd_df.set_index(IAMC_IDX + ["foo\nbar"])
+    with pytest.raises(ValueError, match="Formatting characters .* in column names"):
+        IamDataFrame(_df)
+
+
 @pytest.mark.parametrize("header", [True, False, np.True_])
 def test_init_df_with_bool_column_header_raises(test_pd_df, header):
     # a boolean column header must not be cast to year 0 or 1 (see issue #1023)

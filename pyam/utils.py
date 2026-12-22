@@ -373,6 +373,13 @@ def _check_data(df, time_col):
     """Validate data series for formatting characters, infinite values, duplicates,
     and emptiness"""
 
+    # check that column names do not contain line breaks or tabs
+    if illegal := find_formatting_chars(df.index.names):
+        raise ValueError(
+            "Formatting characters (line break or tab) in column names: "
+            + ", ".join(repr(i) for i in illegal)
+        )
+
     # check that dimension values do not contain line breaks or tabs
     for name in df.index.names:
         if illegal := find_formatting_chars(get_index_levels(df.index, name)):
