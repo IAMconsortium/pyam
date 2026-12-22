@@ -145,6 +145,50 @@ def test_init_df_with_mixed_int_str_year_cols(test_pd_df):
     )
 
 
+@pytest.mark.parametrize("char", ["\n", "\t", "\r"])
+@pytest.mark.parametrize("dimension", IAMC_IDX)
+def test_init_df_with_formatting_chars_in_dimension_raises(test_pd_df, dimension, char):
+    # line breaks and tabs are not allowed in dimension values (see issue #958)
+    test_pd_df.loc[0, dimension] = f"foo{char}bar"
+    msg = f"Formatting characters .* in '{dimension}' columns"
+    with pytest.raises(ValueError, match=msg):
+        IamDataFrame(test_pd_df)
+
+
+def test_init_df_with_formatting_chars_in_extra_col_raises(test_pd_df):
+    test_pd_df["extra"] = ["a", "b\tc", "d"]
+    with pytest.raises(ValueError, match="in 'extra' columns"):
+        IamDataFrame(test_pd_df)
+
+
+def test_init_df_with_formatting_chars_in_multiindex_raises(test_pd_df):
+    # test the fast-pass for data that has the index as a pd.MultiIndex
+    test_pd_df.loc[0, "variable"] = "foo\nbar"
+    with pytest.raises(ValueError, match="in 'variable' columns"):
+        IamDataFrame(test_pd_df.set_index(IAMC_IDX))
+
+
+@pytest.mark.parametrize("col", ["foo\nbar", "foo\tbar"])
+def test_init_long_df_with_formatting_chars_in_col_name_raises(test_df, col):
+    _df = test_df.data.copy()
+    _df[col] = "a"
+    with pytest.raises(ValueError, match="Formatting characters .* in column names"):
+        IamDataFrame(_df)
+
+
+def test_init_wide_df_with_formatting_chars_in_col_name_raises(test_pd_df):
+    test_pd_df["foo\tbar"] = ["a", "b", "c"]
+    with pytest.raises(ValueError, match="Formatting characters .* in column names"):
+        IamDataFrame(test_pd_df)
+
+
+def test_init_multiindex_with_formatting_chars_in_col_name_raises(test_pd_df):
+    test_pd_df["foo\nbar"] = ["a", "b", "c"]
+    _df = test_pd_df.set_index(IAMC_IDX + ["foo\nbar"])
+    with pytest.raises(ValueError, match="Formatting characters .* in column names"):
+        IamDataFrame(_df)
+
+
 @pytest.mark.parametrize("header", [True, False, np.True_])
 def test_init_df_with_bool_column_header_raises(test_pd_df, header):
     # a boolean column header must not be cast to year 0 or 1 (see issue #1023)
