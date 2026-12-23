@@ -1,6 +1,6 @@
 # Next Release
 
-- [#XXXX](https://github.com/IAMconsortium/pyam/pull/XXXX) Fix `compute.quantiles()` for missing years and for several regions
+- [#1033](https://github.com/IAMconsortium/pyam/pull/1033) Fix `compute.quantiles()` for missing years and for several regions
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats.
 
 # Release v4.1.0
