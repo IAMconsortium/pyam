@@ -49,14 +49,17 @@ def convert_unit(
         )
     except pint.UndefinedUnitError:
         # *qty* might include a GHG species; try GWP conversion
-        result, _ = convert_gwp(context, qty, _to)
+        result, gwp_to = convert_gwp(context, qty, _to)
+        if gwp_to != _to:
+            # *to* was only a species symbol, use the expression with mass units
+            to = gwp_to
     except AttributeError:
         # .Quantity() did not exist
         raise TypeError(f"{registry} must be `pint.UnitRegistry`") from None
 
     # Copy values from the result Quantity and assign units
     ret._data.loc[where] = result.magnitude
-    ret._data.index = replace_index_values(*index_args)
+    ret._data.index = replace_index_values(ret._data, "unit", {current: to})
 
     return None if inplace else ret
 

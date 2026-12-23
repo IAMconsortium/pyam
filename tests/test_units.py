@@ -137,6 +137,27 @@ def test_convert_gwp(
     assert_converted_units(df.copy(), current, to, exp_values, context=context)
 
 
+@pytest.mark.parametrize(
+    "current, to, exp_unit",
+    [
+        ("Mt CH4", "CO2e", "Mt CO2e"),
+        ("kt CH4", "co2e", "kt CO2e"),
+        ("Mt CH4/yr", "CO2e", "Mt CO2e / a"),
+        # if *to* includes units, the unit is kept as given
+        ("Mt CH4/yr", "Mt CO2e/yr", "Mt CO2e/yr"),
+    ],
+)
+@pytest.mark.parametrize("inplace", [False, True])
+def test_convert_gwp_species_only_unit(test_df, current, to, exp_unit, inplace):
+    """The mass unit is kept in the unit column if *to* is only a species"""
+    df = get_units_test_df(test_df).rename(unit={"EJ/yr": current})
+    obs = df.convert_unit(current, to, context="AR5GWP100", inplace=inplace)
+    obs = df if inplace else obs
+
+    assert obs.unit == ["custom_unit", exp_unit]
+    npt.assert_allclose(obs.filter(unit=exp_unit)._data, test_df._data[2:] * 28)
+
+
 def test_convert_unit_bad_args(test_pd_df):
     """Unit conversion with bad arguments raises errors."""
     idf = IamDataFrame(test_pd_df).rename(unit={"EJ/yr": "Mt CH4"})

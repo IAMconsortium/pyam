@@ -1,6 +1,11 @@
 # Next Release
 
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats.
+# Next release
+
+## Individual updates
+
+- [#XXXX](https://github.com/IAMconsortium/pyam/pull/XXXX) Keep the mass unit in `convert_unit()` when converting to a GHG species symbol only
 
 # Release v4.1.0
 
