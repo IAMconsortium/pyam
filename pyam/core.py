@@ -1353,7 +1353,8 @@ class IamDataFrame:
         global warming potential (GWP) metric supported by :mod:`iam_units`,
         e.g. 'AR5GWP100' (optionally prefixed by '\gwp_', e.g. 'gwp_AR5GWP100').
 
-        Rows with units other than *current* are not altered.
+        Rows with units other than *current* are not altered. Without *factor*, the
+        conversion is validated even if no rows have *current* units.
 
         Parameters
         ----------

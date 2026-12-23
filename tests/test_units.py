@@ -4,6 +4,7 @@ import pint
 import pytest
 
 from pyam import IamDataFrame
+from pyam.testing import assert_iamframe_equal
 
 
 def get_units_test_df(test_df):
@@ -161,3 +162,25 @@ def test_convert_unit_with_custom_factor(test_df):
     df = get_units_test_df(test_df)
     exp = pd.Series([1.0, 6.0, 1.0, 6.0, 4.0, 14.0], name="value")
     assert_converted_units(df, "EJ/yr", "foo", exp, factor=2)
+
+
+def test_convert_unit_without_data_raises(test_df):
+    """Incompatible units raise even if no data has the *current* unit."""
+    with pytest.raises(pint.DimensionalityError):
+        test_df.convert_unit("km", "kg")
+
+
+@pytest.mark.parametrize(
+    "current, to, context",
+    [("TWh", "EJ", None), ("Mt CH4", "Mt CO2e", "AR5GWP100")],
+)
+def test_convert_unit_without_data(test_df, current, to, context):
+    """A valid conversion changes nothing if no data has the *current* unit."""
+    obs = test_df.convert_unit(current, to, context=context)
+    assert_iamframe_equal(test_df, obs)
+
+
+def test_convert_unit_with_custom_factor_without_data(test_df):
+    """An explicit *factor* is not validated, even without data."""
+    obs = test_df.convert_unit("km", "kg", factor=2)
+    assert_iamframe_equal(test_df, obs)

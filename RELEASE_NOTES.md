@@ -1,5 +1,6 @@
 # Next Release
 
+- [#1035](https://github.com/IAMconsortium/pyam/pull/1035) Validate units in `convert_unit()` even if no data has the *current* unit
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats.
 
 # Release v4.1.0

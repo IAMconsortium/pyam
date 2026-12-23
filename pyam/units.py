@@ -2,6 +2,7 @@ import logging
 import re
 
 import iam_units
+import numpy as np
 import pint
 
 from pyam.index import replace_index_values
@@ -19,7 +20,7 @@ def convert_unit(
     try:
         where = ret._data.index.get_loc_level(current, "unit")[0]
     except KeyError:
-        return None if inplace else ret
+        where = np.zeros(len(ret._data), dtype=bool)
 
     index_args = [ret._data, "unit", {current: to}]
 
