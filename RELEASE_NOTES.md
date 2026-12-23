@@ -1,6 +1,11 @@
 # Next Release
 
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats.
+# Next release
+
+## Individual updates
+
+- [#XXXX](https://github.com/IAMconsortium/pyam/pull/XXXX) Compute `learning_rate()` over the same periods for performance and experience
 
 # Release v4.1.0
 

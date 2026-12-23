@@ -329,6 +329,10 @@ def _compute_learning_rate(x, performance, experience):
     if not all([v in x.index for v in [performance, experience]]):
         return empty_series(remove_from_list(x.index.names, "variable"))
 
+    # align both timeseries on the years where both are defined, so that the change
+    # of the performance and the experience are computed over the same periods
+    x = x.unstack("variable")[[performance, experience]].dropna().sort_index()
+
     # compute the "experience parameter" (slope of experience curve on double-log scale)
     b = (x[performance] - x[performance].shift(periods=-1)) / (
         x[experience] - x[experience].shift(periods=-1)

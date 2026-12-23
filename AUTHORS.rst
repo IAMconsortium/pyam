@@ -32,6 +32,7 @@ The following persons contributed to the development of the |pyam| package:
 - Kevin Flores `@kevincommits <https://github.com/kevincommits>`_
 - Aesha Ladani `@aeshaladani <https://github.com/aeshaladani>`_
 - Danyil Dorofieiev `@hailrakedofa <https://github.com/hailrakedofa>`_
+- Andrew Morrissey `@ASM-21 <https://github.com/ASM-21>`_
 
 | The core maintenance of the |pyam| package is done by
   the *Scenario Services & Scientific Software* research theme
