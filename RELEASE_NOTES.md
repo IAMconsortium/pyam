@@ -1,5 +1,6 @@
 # Next Release
 
+- [#1036](https://github.com/IAMconsortium/pyam/pull/1036) Support unit conversion of prices per mass of a GHG species, e.g. `USD_2010/t CO2`
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats.
 
 # Release v4.1.0
