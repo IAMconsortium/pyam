@@ -11,6 +11,14 @@ from pyam.timeseries import growth_rate
 from pyam.utils import remove_from_list
 
 
+def _quantile(values, weights, q):
+    """Compute the weighted quantile, ignoring missing values and their weights"""
+    exists = values.notna().values
+    if not exists.any():
+        return float("nan")
+    return wquantiles.quantile_1D(values.values[exists], weights.values[exists], q)
+
+
 class IamComputeAccessor:
     """Perform computations on the timeseries data of an IamDataFrame
 
@@ -133,18 +141,18 @@ class IamComputeAccessor:
             df["weight"] = 1.0
         else:
             df = df.join(weights, how="inner")
-        w = df["weight"]
-        df.drop("weight", axis="columns", inplace=True)
 
         # prep data for processing
         df = df.reset_index(level=level).drop(columns=level)
+        w = df.pop("weight")
 
         dfs = []
         # indexed over region, variable, and unit
         idxs = df.index.drop_duplicates()
         for idx, q in itertools.product(idxs, quantiles):
+            rows = df.index == idx
             data = pd.Series(
-                wquantiles.quantile(df.loc[idx].values.T, w.values, q),
+                [_quantile(df.loc[rows, year], w[rows], q) for year in df.columns],
                 index=pd.Series(df.columns, name="year"),
                 name="value",
             )
