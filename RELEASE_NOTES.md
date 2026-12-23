@@ -1,6 +1,7 @@
 # Next Release
 
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats.
+- [#951](https://github.com/IAMconsortium/pyam/issues/951) Fix the plot and compute accessors when initializing an IamDataFrame from another instance.
 
 # Release v4.1.0
 

@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
 
@@ -34,3 +35,14 @@ def test_quantile_missing_variable(test_pd_df):
     df = IamDataFrame(test_pd_df)
     with pytest.raises(ValueError):
         df.compute.quantiles((0.25, 0.5))
+
+
+def test_quantiles_append_plot(test_pd_df):
+    """Plotting appended quantiles shows all of them (#951)"""
+    df = IamDataFrame(test_pd_df).filter(variable="Primary Energy")
+    band = df.compute.quantiles([1.0]).append(df.compute.quantiles([0.0]))
+
+    _, ax = plt.subplots()
+    band.plot(ax=ax)
+    assert [line.get_label() for line in ax.lines] == ["0.0", "1.0"]
+    plt.close()

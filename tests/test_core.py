@@ -56,6 +56,20 @@ def test_init_df_with_non_default_index(test_pd_df, index):
     pdt.assert_frame_equal(obs, test_pd_df.set_index(IAMC_IDX), check_column_type=False)
 
 
+def test_init_from_iamdataframe_resets_accessors(test_df):
+    """The `plot` and `compute` handlers of a new instance refer to that instance"""
+    # calling `compute` creates and stores the handler
+    assert test_df.compute._df is test_df
+
+    df = IamDataFrame(test_df)
+    assert df.plot._parent is df
+    assert df.compute._df is df
+
+    # the original instance is not changed
+    assert test_df.plot._parent is test_df
+    assert test_df.compute._df is test_df
+
+
 def test_init_df_unsorted(test_pd_df):
     """Casting unsorted timeseries data does not sort on init"""
 

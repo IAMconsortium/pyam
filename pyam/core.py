@@ -145,6 +145,8 @@ class IamDataFrame:
                 raise ValueError(msg + f"(index={data.index.names})")
             for attr, value in data.__dict__.items():
                 setattr(self, attr, value)
+            # the handlers must refer to this instance instead of `data`
+            self._set_accessors()
         else:
             self._init(data, meta, index=index, **kwargs)
 
@@ -215,7 +217,10 @@ class IamDataFrame:
         if "exec" in run_control():
             self._execute_run_control()
 
-        # add the `plot` and `compute` handlers
+        self._set_accessors()
+
+    def _set_accessors(self):
+        """Add the `plot` and `compute` handlers"""
         self.plot = PlotAccessor(self)
         self._compute = None
 
