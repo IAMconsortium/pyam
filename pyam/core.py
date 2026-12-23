@@ -1352,6 +1352,9 @@ class IamDataFrame:
         :mod:`pyam`. In this case, *context* must be the name of a specific
         global warming potential (GWP) metric supported by :mod:`iam_units`,
         e.g. 'AR5GWP100' (optionally prefixed by '\gwp_', e.g. 'gwp_AR5GWP100').
+        No *context* is needed if the species does not change; this includes prices
+        per mass of a species, e.g. :code:`USD_2010/t CO2 -> EUR_2020/t CO2`, if
+        the currency units are defined in the *registry*.
 
         Rows with units other than *current* are not altered.
 

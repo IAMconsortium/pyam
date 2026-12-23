@@ -49,7 +49,7 @@ def convert_unit(
         )
     except pint.UndefinedUnitError:
         # *qty* might include a GHG species; try GWP conversion
-        result, _ = convert_gwp(context, qty, _to)
+        result, _ = convert_gwp(context, qty, _to, registry=registry)
     except AttributeError:
         # .Quantity() did not exist
         raise TypeError(f"{registry} must be `pint.UnitRegistry`") from None
@@ -108,7 +108,7 @@ def extract_species(expr):
     return SPECIES_ALIAS.get(species, species), units
 
 
-def convert_gwp(metric, qty, to):
+def convert_gwp(metric, qty, to, registry=iam_units.registry):
     """Helper for :meth:`convert_unit` to perform GWP conversions."""
 
     # Extract the species from *qty* and *to*, allowing supported aliases
@@ -127,6 +127,12 @@ def convert_gwp(metric, qty, to):
         # add a usage hint.
         raise UndefinedUnitError(species_to) from None
     except pint.DimensionalityError:
+        # If the species does not change, it is only a label, e.g. for a price in
+        # 'USD_2010/t CO2'; convert the units without it
+        if species_from == species_to and units_to:
+            result = registry.Quantity(qty[0], units_from)
+            if result.is_compatible_with(units_to):
+                return result.to(units_to), to
         # Provide an exception with the user's inputs
         raise pint.DimensionalityError(qty[1], to) from None
 

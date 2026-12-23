@@ -3,7 +3,7 @@ import pandas as pd
 import pint
 import pytest
 
-from pyam import IamDataFrame
+from pyam import IAMC_IDX, IamDataFrame
 
 
 def get_units_test_df(test_df):
@@ -161,3 +161,59 @@ def test_convert_unit_with_custom_factor(test_df):
     df = get_units_test_df(test_df)
     exp = pd.Series([1.0, 6.0, 1.0, 6.0, 4.0, 14.0], name="value")
     assert_converted_units(df, "EJ/yr", "foo", exp, factor=2)
+
+
+def get_price_df(unit, value=100.0):
+    return IamDataFrame(
+        pd.DataFrame(
+            [["model_a", "scen_a", "World", "Price|Carbon", unit, 2020, value]],
+            columns=IAMC_IDX + ["year", "value"],
+        )
+    )
+
+
+def get_currency_registry():
+    # a separate registry, so that the test does not change the application registry
+    registry = pint.UnitRegistry()
+    registry.define("USD_2010 = [currency]")
+    registry.define("EUR_2020 = 0.8 * USD_2010")
+    return registry
+
+
+@pytest.mark.parametrize(
+    "current, to, exp",
+    [
+        ("USD_2010/t CO2", "EUR_2020/t CO2", 125.0),
+        ("USD_2010/t CO2", "EUR_2020/kg CO2", 0.125),
+        ("USD_2010/t co2", "EUR_2020/t CO2", 125.0),
+        ("USD_2010/t CH4", "EUR_2020/t CH4", 125.0),
+        ("t CO2/USD_2010", "t CO2/EUR_2020", 80.0),
+        # same result as without a species
+        ("USD_2010/t", "EUR_2020/t", 125.0),
+    ],
+)
+def test_convert_currency_with_species(current, to, exp):
+    """Convert currency units per mass of a GHG species (#959)"""
+    obs = get_price_df(current).convert_unit(
+        current, to, registry=get_currency_registry()
+    )
+    assert obs.unit == [to]
+    npt.assert_allclose(obs._data.values, [exp])
+
+
+@pytest.mark.parametrize(
+    "to, context",
+    [
+        # changing the species of a price is not supported
+        ("EUR_2020/t CH4", "AR5GWP100"),
+        # different dimensionality
+        ("EUR_2020/MWh CO2", None),
+    ],
+)
+def test_convert_currency_with_species_raises(to, context):
+    """Check that the error shows the units including the species"""
+    current = "USD_2010/t CO2"
+    with pytest.raises(pint.DimensionalityError, match=f"'{current}' to '{to}'"):
+        get_price_df(current).convert_unit(
+            current, to, registry=get_currency_registry(), context=context
+        )
