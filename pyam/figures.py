@@ -55,7 +55,7 @@ def sankey(df, mapping):
         label: i
         for i, label in enumerate(set(pd.concat([_df["source"], _df["target"]])))
     }
-    _df.replace(label_mapping, inplace=True)
+    _df = _df.replace(label_mapping)
     region = get_index_levels(_df, "region")[0]
     unit = get_index_levels(_df, "unit")[0]
     year = get_index_levels(_df, "year")[0]

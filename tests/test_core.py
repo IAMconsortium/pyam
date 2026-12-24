@@ -1,4 +1,5 @@
 import logging
+import warnings
 from datetime import datetime
 
 import numpy as np
@@ -259,7 +260,7 @@ def test_init_df_with_meta_incompatible_index_raises(test_pd_df):
 
 def test_init_df_with_custom_index(test_pd_df):
     # rename 'model' column and add a version column to the dataframe
-    test_pd_df.rename(columns={"model": "source"}, inplace=True)
+    test_pd_df = test_pd_df.rename(columns={"model": "source"})
     test_pd_df["version"] = [1, 2, 3]
 
     # initialize with custom index columns, check that index is set correctly
@@ -825,3 +826,15 @@ def test_offset(test_df, padding):
 def test_offset_not_time(test_df):
     pytest.raises(ValueError, test_df.offset, variable="foo")
     pytest.raises(ValueError, test_df.offset, year=2015, variable="foo")
+
+
+def test_no_pandas_inplace_deprecation(test_pd_df):
+    """Check that no deprecated pandas `inplace` keyword is used (see #1022)"""
+    meta = pd.DataFrame([["model_a", "scen_a", 1]], columns=META_IDX + ["number"])
+
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message="The inplace keyword")
+
+        df = IamDataFrame(test_pd_df, meta=meta)
+        df.filter(scenario="scen_a").rename(scenario={"scen_a": "scen_c"})
+        df.sort_data()

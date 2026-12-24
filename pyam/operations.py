@@ -133,7 +133,7 @@ def apply_ops(df, name, method, axis, fillna=None, args=(), ignore_units=False, 
         _data_cols += [kwds[key] for key, is_data in _data_kwds.items() if is_data]
         _data = pd.merge(*_data_cols, how="outer", left_index=True, right_index=True)
 
-        _data.fillna(fillna, inplace=True)
+        _data = _data.fillna(fillna)
 
         for i, is_data in enumerate(_data_args):
             if is_data:
