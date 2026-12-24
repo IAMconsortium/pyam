@@ -123,11 +123,11 @@ def read_unfccc(
     # drop unspecified rows and columns, rename value column
     cols = ["party", "variable", "unit", "year", "gas", "numberValue"]
     data = data.loc[[is_str(i) for i in data.variable], cols]
-    data.rename(columns={"numberValue": "value"}, inplace=True)
+    data = data.rename(columns={"numberValue": "value"})
 
     # append `gas` to unit, drop `gas` column
     data.loc[:, "unit"] = data.apply(_compile_unit, axis=1)
-    data.drop(columns="gas", inplace=True)
+    data = data.drop(columns="gas")
 
     return IamDataFrame(data, model=model, scenario=scenario, region="party")
 

@@ -61,7 +61,7 @@ def test_aggregate(simple_df, variable, data):
     _df = data.copy()
     if simple_df.time_col == "time":
         _df.year = _df.year.replace(DTS_MAPPING)
-        _df.rename({"year": "time"}, axis="columns", inplace=True)
+        _df = _df.rename({"year": "time"}, axis="columns")
     exp = IamDataFrame(_df, meta=simple_df.meta)
     for m in ["max", np.max]:
         assert_iamframe_equal(simple_df.aggregate(variable, method=m), exp)
@@ -268,7 +268,7 @@ def test_aggregate_region_with_other_method(simple_df, variable, data, method):
     _df = data.copy()
     if simple_df.time_col == "time":
         _df.year = _df.year.replace(DTS_MAPPING)
-        _df.rename({"year": "time"}, axis="columns", inplace=True)
+        _df = _df.rename({"year": "time"}, axis="columns")
 
     exp = IamDataFrame(_df, meta=simple_df.meta).filter(region="World")
     obs = simple_df.aggregate_region(variable, method=method)

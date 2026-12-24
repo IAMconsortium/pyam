@@ -220,10 +220,10 @@ def _knead_data(df, **kwargs):
             )
 
         if is_str(value) and value in df:
-            df.rename(columns={value: col}, inplace=True)
+            df = df.rename(columns={value: col})
         elif is_list_like(value) and all([c in df.columns for c in value]):
             df[col] = df.apply(lambda x: concat_with_pipe(x, cols=value), axis=1)
-            df.drop(value, axis=1, inplace=True)
+            df = df.drop(value, axis=1)
         elif is_str(value):
             df[col] = value
         else:
@@ -236,7 +236,7 @@ def _format_from_legacy_database(df):
     """Process data from legacy databases (SSP and earlier)"""
 
     logger.info("Ignoring notes column in `data`.")
-    df.drop(columns="notes", inplace=True)
+    df = df.drop(columns="notes")
     col = df.columns[0]  # first column has database copyright notice
     df = df[~df[col].str.contains("database", case=False)]
     if "scenario" in df.columns and "model" not in df.columns:
@@ -429,9 +429,7 @@ def format_data(df, index, **kwargs):  # noqa: C901
             df = _knead_data(df, **kwargs)
 
         # all lower case
-        df.rename(
-            columns={c: str(c).lower() for c in df.columns if is_str(c)}, inplace=True
-        )
+        df = df.rename(columns={c: str(c).lower() for c in df.columns if is_str(c)})
 
         if "notes" in df.columns:  # this came from a legacy database (SSP or earlier)
             df = _format_from_legacy_database(df)

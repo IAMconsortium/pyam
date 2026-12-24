@@ -134,7 +134,7 @@ class IamComputeAccessor:
         else:
             df = df.join(weights, how="inner")
         w = df["weight"]
-        df.drop("weight", axis="columns", inplace=True)
+        df = df.drop("weight", axis="columns")
 
         # prep data for processing
         df = df.reset_index(level=level).drop(columns=level)

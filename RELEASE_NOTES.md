@@ -1,5 +1,6 @@
 # Next Release
 
+- [#1022](https://github.com/IAMconsortium/pyam/issues/1022) Stop using the pandas `inplace` keyword deprecated in pandas 3.1
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats.
 
 # Release v4.1.0
