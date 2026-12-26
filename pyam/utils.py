@@ -467,6 +467,12 @@ def format_data(df, index, **kwargs):  # noqa: C901
     _time = [to_time(i) for i in get_index_levels(df.index, time_col)]
     df.index = replace_index_labels(df.index, time_col, _time)
 
+    # in long format, the name of the time-column may not match its values
+    if _time:
+        new_time_col = "year" if all(isinstance(i, int) for i in _time) else "time"
+        df.index = df.index.rename(new_time_col, level=time_col)
+        time_col = new_time_col
+
     # perform data validation checks
     df = _check_data(df, time_col)
 

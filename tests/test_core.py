@@ -9,6 +9,7 @@ from pandas import testing as pdt
 
 from pyam import IamDataFrame, filter_by_meta
 from pyam.core import _meta_idx
+from pyam.testing import assert_iamframe_equal
 from pyam.utils import IAMC_IDX, META_IDX
 
 from .conftest import PANDAS_V3, TEST_DF
@@ -143,6 +144,30 @@ def test_init_df_with_mixed_int_str_year_cols(test_pd_df):
     pdt.assert_frame_equal(
         obs.timeseries(), test_pd_df.set_index(IAMC_IDX), check_column_type=False
     )
+
+
+@pytest.mark.parametrize(
+    "time_col, values, exp_time_col, exp_time_domain",
+    [
+        ("time", [2005, 2010], "year", "year"),
+        ("time", ["2005", "2010"], "year", "year"),
+        ("year", [datetime(2005, 6, 17), datetime(2010, 7, 21)], "time", "datetime"),
+        ("year", ["2005-06-17", "2010-07-21"], "time", "datetime"),
+        ("year", [2005, "2010-07-21"], "time", "mixed"),
+    ],
+)
+def test_init_df_long_with_inconsistent_time_col(
+    test_pd_df, time_col, values, exp_time_col, exp_time_domain
+):
+    # rename the time-column if it does not match the time domain (see issue #909)
+    data = test_pd_df.rename(columns=dict(zip([2005, 2010], values)))
+    data_long = data.melt(id_vars=IAMC_IDX, var_name=time_col).dropna()
+
+    obs = IamDataFrame(data_long)
+    assert obs.time_col == exp_time_col
+    assert obs.time_domain == exp_time_domain
+    assert_iamframe_equal(obs, IamDataFrame(data))
+    assert_iamframe_equal(IamDataFrame(data_long.set_index(IAMC_IDX + [time_col])), obs)
 
 
 @pytest.mark.parametrize("header", [True, False, np.True_])
