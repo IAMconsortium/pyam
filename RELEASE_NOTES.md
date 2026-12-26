@@ -1,5 +1,6 @@
 # Next Release
 
+- [#909](https://github.com/IAMconsortium/pyam/issues/909) Rename the time column of a long dataframe if it does not match the time domain
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats.
 
 # Release v4.1.0
