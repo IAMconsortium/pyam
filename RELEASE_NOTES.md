@@ -1,5 +1,6 @@
 # Next Release
 
+- [#641](https://github.com/IAMconsortium/pyam/issues/641) Validate boolean options in scenario aggregation methods.
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats.
 
 # Release v4.1.0
