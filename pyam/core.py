@@ -735,13 +735,18 @@ class IamDataFrame:
         df = ret.timeseries()
         newdf = df.reindex(columns=columns).interpolate(**interp_kwargs)
 
+        if ignore_missing and newdf[time].isna().any().any():
+            logger.warning(
+                "Interpolation did not fill all requested time values"
+            )
         if not ignore_missing:
             missing = newdf[time].isna()
             if missing.any().any():
                 raise ValueError(
                     "Interpolation did not fill all requested time values; "
                     f"missing data for {int(missing.sum().sum())} "
-                    "timeseries/time combination(s). Pass "
+                    "timeseries/time combination(s), including: "
+                    f"{list(newdf.index[missing.any(axis=1)][:5])}. Pass "
                     "`ignore_missing=True` to keep the remaining "
                     "missing values."
                 )
