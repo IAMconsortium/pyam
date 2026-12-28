@@ -71,7 +71,9 @@ def test_interpolate_full_example():
             columns=IAMC_IDX + [2000, 2005, 2010, 2012, 2017],
         )
     )
-    assert_iamframe_equal(df.interpolate([2005, 2012], inplace=False), exp)
+    assert_iamframe_equal(
+        df.interpolate([2005, 2012], inplace=False, ignore_missing=True), exp
+    )
 
 
 def test_interpolate_extra_cols():
@@ -117,3 +119,12 @@ def test_interpolate_datetimes(test_df):
         # redo the interpolation and check that no duplicates are added
         test_df.interpolate(some_date, inplace=True)
         assert not test_df.filter()._data.index.duplicated().any()
+
+
+def test_interpolate_missing_raises(test_df_year):
+    # interpolating beyond the available data leaves missing values
+    with pytest.raises(ValueError, match="did not fill all requested"):
+        test_df_year.interpolate(2025, inplace=False)
+
+    obs = test_df_year.interpolate(2025, inplace=False, ignore_missing=True)
+    assert 2025 not in obs.year
