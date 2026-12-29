@@ -34,7 +34,5 @@ def _compare(
     if drop_close:
         ret = ret[~np.isclose(ret[left_label], ret[right_label], **kwargs)]
     if include_relative_difference:
-        ret["relative difference"] = (ret[left_label] - ret[right_label]) / ret[
-            right_label
-        ]
+        ret["rel_diff"] = (ret[left_label] - ret[right_label]) / ret[right_label]
     return ret

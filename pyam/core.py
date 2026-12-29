@@ -23,7 +23,6 @@ except ImportError:
     Package = None
     HAS_DATAPACKAGE = False
 
-from pyam._compare import _compare
 from pyam.aggregation import (
     _aggregate_recursive,
     _aggregate_region,
@@ -31,6 +30,7 @@ from pyam.aggregation import (
     _group_and_agg,
     aggregate_data,
 )
+from pyam.comparison import _compare
 from pyam.compute import IamComputeAccessor
 from pyam.exceptions import deprecation_warning, format_log_message, raise_data_error
 from pyam.filter import (
@@ -2834,7 +2834,7 @@ def compare(
     drop_close : bool, optional
         Remove all data where `left` and `right` are close
     include_relative_difference : bool, optional
-        Add a column "relative difference", computed as
+        Add a column "rel_diff", computed as
         `(left - right) / right`
     ignore_columns : list of str, optional
         Index columns (e.g., "model" or "scenario") that are removed from `left` and

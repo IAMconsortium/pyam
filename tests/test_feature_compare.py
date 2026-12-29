@@ -48,7 +48,7 @@ def test_compare_relative_difference(test_df):
 
     obs = compare(test_df, clone, include_relative_difference=True)
 
-    assert obs["relative difference"].to_list() == [-0.5]
+    assert obs["rel_diff"].to_list() == [-0.5]
 
 
 def test_compare_ignore_columns(test_df):
@@ -66,7 +66,7 @@ def test_compare_ignore_columns(test_df):
         "unit",
         test_df.time_col,
     ]
-    assert obs["relative difference"].to_list() == [-0.5]
+    assert obs["rel_diff"].to_list() == [-0.5]
 
 
 def test_compare_ignore_columns_not_unique_raises(test_df):

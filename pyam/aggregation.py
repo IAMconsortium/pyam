@@ -4,7 +4,7 @@ from itertools import compress
 import numpy as np
 import pandas as pd
 
-from pyam._compare import _compare
+from pyam.comparison import _compare
 from pyam.exceptions import format_log_message
 from pyam.index import replace_index_values
 from pyam.str import find_depth, is_str, reduce_hierarchy
