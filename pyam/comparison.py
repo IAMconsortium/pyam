@@ -12,7 +12,8 @@ def compare_series(
     drop_close=True,
     include_relative_difference=False,
     ignore_columns=None,
-    **kwargs,
+    rtol=1e-5,
+    atol=1e-8,
 ):
     """Internal implementation of comparison of two pd.Series"""
 
@@ -32,10 +33,16 @@ def compare_series(
         left_index=True,
         right_index=True,
     ).dropna(axis=0, how="all")
+    left_values, right_values = ret[left_label], ret[right_label]
     if drop_close:
-        ret = ret[~np.isclose(ret[left_label], ret[right_label], **kwargs)]
-    if include_relative_difference:
+        # symmetric in `left` and `right`, unlike `numpy.isclose`
+        tolerance = atol + rtol * np.maximum(left_values.abs(), right_values.abs())
+        is_close = ((left_values - right_values).abs() <= tolerance) | (
+            left_values == right_values
+        )
+        ret = ret[~is_close]
         left_values, right_values = ret[left_label], ret[right_label]
+    if include_relative_difference:
         magnitude = left_values.abs() + right_values.abs()
         # symmetric up to the sign; two zeros have no difference
         ret["rel_diff"] = (2 * (left_values - right_values) / magnitude).where(
@@ -66,7 +73,8 @@ def compare_data(
     drop_close=True,
     include_relative_difference=False,
     ignore_columns=None,
-    **kwargs,
+    rtol=1e-5,
+    atol=1e-8,
 ):
     """Compare the data in two IamDataFrames and return a pandas.DataFrame
 
@@ -77,7 +85,8 @@ def compare_data(
     left_label, right_label : str, optional
         Column names of the returned :class:`pandas.DataFrame`
     drop_close : bool, optional
-        Remove all data where `left` and `right` are close
+        Remove all data where `left` and `right` are close, i.e., where
+        `abs(left - right) <= atol + rtol * max(abs(left), abs(right))`
     include_relative_difference : bool, optional
         Add a column "rel_diff", computed as the symmetric relative difference
         `2 * (left - right) / (abs(left) + abs(right))`, which is bounded by [-2, 2]
@@ -86,8 +95,8 @@ def compare_data(
     ignore_columns : list of str, optional
         Index columns (e.g., "model" or "scenario") that are removed from `left` and
         `right` before the comparison. The remaining index of both must be unique.
-    **kwargs : arguments for comparison of values
-        Passed to :func:`numpy.isclose`
+    rtol, atol : float, optional
+        Relative and absolute tolerance for the comparison of values
 
     Raises
     ------
@@ -110,5 +119,6 @@ def compare_data(
         drop_close=drop_close,
         include_relative_difference=include_relative_difference,
         ignore_columns=ignore_columns,
-        **kwargs,
+        rtol=rtol,
+        atol=atol,
     )

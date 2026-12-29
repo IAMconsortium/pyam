@@ -98,3 +98,15 @@ def test_compare_deprecated(test_df):
     with pytest.warns(DeprecationWarning, match="Use `compare_data\\(\\)` instead"):
         obs = compare(test_df, test_df)
     assert obs.empty
+
+
+def test_compare_series_close_is_symmetric():
+    index = pd.MultiIndex.from_tuples([("a", i) for i in range(4)])
+    left = pd.Series([1.0, 1.0, 0.0, np.inf], index=index)
+    right = pd.Series([1.000001, 1.1, 1e-9, np.inf], index=index)
+
+    obs = compare_series(left, right)
+    obs_swapped = compare_series(right, left)
+
+    assert obs.index.to_list() == obs_swapped.index.to_list() == [("a", 1)]
+    assert compare_series(left, right, rtol=0.2).empty
