@@ -72,3 +72,8 @@ def test_compare_ignore_columns(test_df):
 def test_compare_ignore_columns_not_unique_raises(test_df):
     with pytest.raises(ValueError, match="not unique"):
         compare(test_df, test_df, ignore_columns=["variable"])
+
+
+def test_compare_not_iamdataframe_raises(test_df):
+    with pytest.raises(TypeError, match="must be IamDataFrame"):
+        compare(test_df, test_df.timeseries())

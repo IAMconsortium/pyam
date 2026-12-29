@@ -2844,13 +2844,18 @@ def compare(
 
     Raises
     ------
+    TypeError
+        If `left` or `right` is not an :class:`IamDataFrame`.
     ValueError
         If the index of `left` or `right` is not unique after removing
         `ignore_columns`.
     """
+    if not isinstance(left, IamDataFrame) or not isinstance(right, IamDataFrame):
+        raise TypeError("`left` and `right` must be IamDataFrame instances")
+
     return compare_series(
-        left._data if isinstance(left, IamDataFrame) else left,
-        right._data if isinstance(right, IamDataFrame) else right,
+        left.series,
+        right.series,
         left_label,
         right_label,
         drop_close=drop_close,
