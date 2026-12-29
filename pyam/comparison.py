@@ -35,7 +35,12 @@ def compare_series(
     if drop_close:
         ret = ret[~np.isclose(ret[left_label], ret[right_label], **kwargs)]
     if include_relative_difference:
-        ret["rel_diff"] = (ret[left_label] - ret[right_label]) / ret[right_label]
+        left_values, right_values = ret[left_label], ret[right_label]
+        magnitude = left_values.abs() + right_values.abs()
+        # symmetric up to the sign; two zeros have no difference
+        ret["rel_diff"] = (2 * (left_values - right_values) / magnitude).where(
+            magnitude != 0, 0.0
+        )
     return ret
 
 
@@ -74,8 +79,10 @@ def compare_data(
     drop_close : bool, optional
         Remove all data where `left` and `right` are close
     include_relative_difference : bool, optional
-        Add a column "rel_diff", computed as
-        `(left - right) / right`
+        Add a column "rel_diff", computed as the symmetric relative difference
+        `2 * (left - right) / (abs(left) + abs(right))`, which is bounded by [-2, 2]
+        and only changes its sign when `left` and `right` are swapped.
+        The difference of two zero values is zero.
     ignore_columns : list of str, optional
         Index columns (e.g., "model" or "scenario") that are removed from `left` and
         `right` before the comparison. The remaining index of both must be unique.

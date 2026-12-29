@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from pyam import compare, compare_data
+from pyam.comparison import compare_series
 from pyam.utils import IAMC_IDX
 
 
@@ -47,8 +48,22 @@ def test_compare_relative_difference(test_df):
     clone._data.iloc[0] = 2
 
     obs = compare_data(test_df, clone, include_relative_difference=True)
+    obs_swapped = compare_data(clone, test_df, include_relative_difference=True)
 
-    assert obs["rel_diff"].to_list() == [-0.5]
+    assert obs["rel_diff"].to_list() == pytest.approx([-2 / 3])
+    assert obs_swapped["rel_diff"].to_list() == pytest.approx([2 / 3])
+
+
+def test_compare_relative_difference_zero_values():
+    index = pd.MultiIndex.from_tuples([("a", 1), ("a", 2), ("a", 3)])
+    left = pd.Series([0.0, 0.0, 1.0], index=index)
+    right = pd.Series([0.0, 1.0, np.nan], index=index)
+
+    obs = compare_series(
+        left, right, drop_close=False, include_relative_difference=True
+    )
+
+    assert obs["rel_diff"].to_list() == [0, -2, pytest.approx(np.nan, nan_ok=True)]
 
 
 def test_compare_ignore_columns(test_df):
@@ -66,7 +81,7 @@ def test_compare_ignore_columns(test_df):
         "unit",
         test_df.time_col,
     ]
-    assert obs["rel_diff"].to_list() == [-0.5]
+    assert obs["rel_diff"].to_list() == pytest.approx([-2 / 3])
 
 
 def test_compare_ignore_columns_not_unique_raises(test_df):
