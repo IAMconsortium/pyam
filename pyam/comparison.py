@@ -1,6 +1,8 @@
 import numpy as np
 import pandas as pd
 
+from pyam.exceptions import deprecation_warning
+
 
 def compare_series(
     left,
@@ -38,6 +40,20 @@ def compare_series(
 
 
 def compare(
+    left,
+    right,
+    left_label="left",
+    right_label="right",
+    drop_close=True,
+    **kwargs,
+):
+    """Deprecated alias of :func:`compare_data`"""
+    # TODO: deprecated, remove for release >= 5.0
+    deprecation_warning("Use `compare_data()` instead.", "The function `compare()`")
+    return compare_data(left, right, left_label, right_label, drop_close, **kwargs)
+
+
+def compare_data(
     left,
     right,
     left_label="left",

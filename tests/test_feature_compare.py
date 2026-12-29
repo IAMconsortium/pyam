@@ -4,16 +4,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pyam import compare
+from pyam import compare, compare_data
 from pyam.utils import IAMC_IDX
 
 
-def test_compare(test_df):
+def test_compare_data(test_df):
     clone = test_df.copy()
     clone._data.iloc[0] = 2
     clone.rename(variable={"Primary Energy|Coal": "Primary Energy|Gas"}, inplace=True)
 
-    obs = compare(test_df, clone, left_label="test_df", right_label="clone")
+    obs = compare_data(test_df, clone, left_label="test_df", right_label="clone")
 
     exp = pd.DataFrame(
         [
@@ -46,7 +46,7 @@ def test_compare_relative_difference(test_df):
     clone = test_df.copy()
     clone._data.iloc[0] = 2
 
-    obs = compare(test_df, clone, include_relative_difference=True)
+    obs = compare_data(test_df, clone, include_relative_difference=True)
 
     assert obs["rel_diff"].to_list() == [-0.5]
 
@@ -55,7 +55,7 @@ def test_compare_ignore_columns(test_df):
     clone = test_df.rename(model={"model_a": "model_b"})
     clone._data.iloc[0] = 2
 
-    obs = compare(
+    obs = compare_data(
         test_df, clone, ignore_columns=["model"], include_relative_difference=True
     )
 
@@ -71,9 +71,15 @@ def test_compare_ignore_columns(test_df):
 
 def test_compare_ignore_columns_not_unique_raises(test_df):
     with pytest.raises(ValueError, match="not unique"):
-        compare(test_df, test_df, ignore_columns=["variable"])
+        compare_data(test_df, test_df, ignore_columns=["variable"])
 
 
 def test_compare_not_iamdataframe_raises(test_df):
     with pytest.raises(TypeError, match="must be IamDataFrame"):
-        compare(test_df, test_df.timeseries())
+        compare_data(test_df, test_df.timeseries())
+
+
+def test_compare_deprecated(test_df):
+    with pytest.warns(DeprecationWarning, match="Use `compare_data\\(\\)` instead"):
+        obs = compare(test_df, test_df)
+    assert obs.empty

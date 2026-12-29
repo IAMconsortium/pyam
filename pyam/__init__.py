@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-from pyam.comparison import compare
+from pyam.comparison import compare, compare_data
 from pyam.core import (
     IamDataFrame,
     concat,

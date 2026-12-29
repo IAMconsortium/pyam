@@ -30,7 +30,7 @@ from pyam.aggregation import (
     _group_and_agg,
     aggregate_data,
 )
-from pyam.comparison import compare
+from pyam.comparison import compare_data
 from pyam.compute import IamComputeAccessor
 from pyam.exceptions import deprecation_warning, format_log_message, raise_data_error
 from pyam.filter import (
@@ -560,7 +560,7 @@ class IamDataFrame:
             raise ValueError("`other` is not an `IamDataFrame` instance")
 
         if (
-            compare(self, other).empty
+            compare_data(self, other).empty
             and self.meta.equals(other.meta)
             and self.exclude.equals(other.exclude)
         ):

@@ -6,7 +6,7 @@ import pytest
 from numpy import testing as npt
 from pandas import testing as pdt
 
-from pyam import IamDataFrame, compare
+from pyam import IamDataFrame, compare_data
 from pyam.testing import assert_iamframe_equal
 from pyam.utils import IAMC_IDX, META_IDX
 
@@ -319,5 +319,5 @@ def test_rename_duplicates():
         )
     )
 
-    assert compare(obs, exp).empty
+    assert compare_data(obs, exp).empty
     pdt.assert_frame_equal(obs.data, exp.data)
