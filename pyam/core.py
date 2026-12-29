@@ -2814,7 +2814,14 @@ def filter_by_meta(data, df, join_meta=False, **kwargs):
 
 
 def compare(
-    left, right, left_label="left", right_label="right", drop_close=True, **kwargs
+    left,
+    right,
+    left_label="left",
+    right_label="right",
+    drop_close=True,
+    relative_difference=False,
+    ignore_columns=None,
+    **kwargs,
 ):
     """Compare the data in two IamDataFrames and return a pandas.DataFrame
 
@@ -2826,11 +2833,30 @@ def compare(
         Column names of the returned :class:`pandas.DataFrame`
     drop_close : bool, optional
         Remove all data where `left` and `right` are close
+    relative_difference : bool, optional
+        Add a column "relative difference", computed as
+        `(left - right) / right`
+    ignore_columns : list of str, optional
+        Index columns (e.g., "model" or "scenario") that are removed from `left` and
+        `right` before the comparison. The remaining index of both must be unique.
     **kwargs : arguments for comparison of values
         Passed to :func:`numpy.isclose`
+
+    Raises
+    ------
+    ValueError
+        If the index of `left` or `right` is not unique after removing
+        `ignore_columns`.
     """
     return _compare(
-        left, right, left_label, right_label, drop_close=drop_close, **kwargs
+        left,
+        right,
+        left_label,
+        right_label,
+        drop_close=drop_close,
+        relative_difference=relative_difference,
+        ignore_columns=ignore_columns,
+        **kwargs,
     )
 
 

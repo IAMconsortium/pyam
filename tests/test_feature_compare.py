@@ -2,6 +2,7 @@ import datetime as dt
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from pyam import compare
 from pyam.utils import IAMC_IDX
@@ -39,3 +40,33 @@ def test_compare(test_df):
 
     exp = exp.set_index(IAMC_IDX + [time_col])
     pd.testing.assert_frame_equal(obs, exp)
+
+
+def test_compare_relative_difference(test_df):
+    clone = test_df.copy()
+    clone._data.iloc[0] = 2
+
+    obs = compare(test_df, clone, relative_difference=True)
+
+    assert obs["relative difference"].to_list() == [-0.5]
+
+
+def test_compare_ignore_columns(test_df):
+    clone = test_df.rename(model={"model_a": "model_b"})
+    clone._data.iloc[0] = 2
+
+    obs = compare(test_df, clone, ignore_columns=["model"], relative_difference=True)
+
+    assert obs.index.names == [
+        "scenario",
+        "region",
+        "variable",
+        "unit",
+        test_df.time_col,
+    ]
+    assert obs["relative difference"].to_list() == [-0.5]
+
+
+def test_compare_ignore_columns_not_unique_raises(test_df):
+    with pytest.raises(ValueError, match="not unique"):
+        compare(test_df, test_df, ignore_columns=["variable"])
