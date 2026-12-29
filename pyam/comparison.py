@@ -43,7 +43,7 @@ def compare_series(
         ret = ret[~is_close]
         left_values, right_values = ret[left_label], ret[right_label]
     if include_relative_difference:
-        ret["rel_diff"] = (left_values - right_values) / right_values
+        ret["rel_diff"] = ((left_values - right_values) / right_values).round(3)
     return ret
 
 
@@ -86,7 +86,7 @@ def compare_data(
     include_relative_difference : bool, optional
         Add a column "rel_diff", computed as `(left - right) / right`, i.e., relative
         to the value in `right`. The result is not symmetric in `left` and `right`
-        and not defined if `right` is zero.
+        and not defined if `right` is zero. The values are rounded to three digits.
     ignore_columns : list of str, optional
         Index columns (e.g., "model" or "scenario") that are removed from `left` and
         `right` before the comparison. The remaining index of both must be unique.

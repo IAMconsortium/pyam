@@ -55,6 +55,15 @@ def test_compare_relative_difference(test_df):
     assert obs_swapped["rel_diff"].to_list() == [1.0]
 
 
+def test_compare_relative_difference_rounded(test_df):
+    clone = test_df.copy()
+    clone._data.iloc[0] = 3
+
+    obs = compare_data(test_df, clone, include_relative_difference=True)
+
+    assert obs["rel_diff"].to_list() == [-0.667]
+
+
 def test_compare_ignore_columns(test_df):
     clone = test_df.rename(model={"model_a": "model_b"})
     clone._data.iloc[0] = 2
