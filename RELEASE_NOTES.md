@@ -1,3 +1,15 @@
+# Next release
+
+## API changes
+
+The function `compare()` is marked as deprecated and will be removed in a future release.
+Please use `compare_data()` instead. The check for `dropclose` is now implemented
+explicitly to ensure symmetry, using the `np.isclose` arguments.
+
+## Individual updates
+
+- [#1043](https://github.com/IAMconsortium/pyam/pull/1043) Add (optional) relative difference to `compare_data` function
+
 # Release v4.1.0
 
 ## Highlights
