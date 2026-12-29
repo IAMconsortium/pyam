@@ -43,11 +43,7 @@ def compare_series(
         ret = ret[~is_close]
         left_values, right_values = ret[left_label], ret[right_label]
     if include_relative_difference:
-        magnitude = left_values.abs() + right_values.abs()
-        # symmetric up to the sign; two zeros have no difference
-        ret["rel_diff"] = (2 * (left_values - right_values) / magnitude).where(
-            magnitude != 0, 0.0
-        )
+        ret["rel_diff"] = (left_values - right_values) / right_values
     return ret
 
 
@@ -88,10 +84,9 @@ def compare_data(
         Remove all data where `left` and `right` are close, i.e., where
         `abs(left - right) <= atol + rtol * max(abs(left), abs(right))`
     include_relative_difference : bool, optional
-        Add a column "rel_diff", computed as the symmetric relative difference
-        `2 * (left - right) / (abs(left) + abs(right))`, which is bounded by [-2, 2]
-        and only changes its sign when `left` and `right` are swapped.
-        The difference of two zero values is zero.
+        Add a column "rel_diff", computed as `(left - right) / right`, i.e., relative
+        to the value in `right`. The result is not symmetric in `left` and `right`
+        and not defined if `right` is zero.
     ignore_columns : list of str, optional
         Index columns (e.g., "model" or "scenario") that are removed from `left` and
         `right` before the comparison. The remaining index of both must be unique.
