@@ -30,7 +30,7 @@ from pyam.aggregation import (
     _group_and_agg,
     aggregate_data,
 )
-from pyam.comparison import _compare
+from pyam.comparison import compare_series
 from pyam.compute import IamComputeAccessor
 from pyam.exceptions import deprecation_warning, format_log_message, raise_data_error
 from pyam.filter import (
@@ -2848,9 +2848,9 @@ def compare(
         If the index of `left` or `right` is not unique after removing
         `ignore_columns`.
     """
-    return _compare(
-        left,
-        right,
+    return compare_series(
+        left._data if isinstance(left, IamDataFrame) else left,
+        right._data if isinstance(right, IamDataFrame) else right,
         left_label,
         right_label,
         drop_close=drop_close,

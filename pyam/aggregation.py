@@ -4,7 +4,7 @@ from itertools import compress
 import numpy as np
 import pandas as pd
 
-from pyam.comparison import _compare
+from pyam.comparison import compare_series
 from pyam.exceptions import format_log_message
 from pyam.index import replace_index_values
 from pyam.str import find_depth, is_str, reduce_hierarchy
@@ -84,7 +84,9 @@ def _aggregate_recursive(df, variable, recursive):
 
         # assert that aggregated values are consistent with existing data (optional)
         if recursive != "skip-validate" and not _overlap.empty:
-            conflict = _compare(_data_self, _data_agg[_overlap], "self", "aggregate")
+            conflict = compare_series(
+                _data_self, _data_agg[_overlap], "self", "aggregate"
+            )
             if not conflict.empty:
                 raise ValueError(
                     "Aggregated values are inconsistent with existing data:\n"

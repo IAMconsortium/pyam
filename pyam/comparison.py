@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 
-def _compare(
+def compare_series(
     left,
     right,
     left_label="left",
@@ -12,10 +12,9 @@ def _compare(
     ignore_columns=None,
     **kwargs,
 ):
-    """Internal implementation of comparison of IamDataFrames or pd.Series"""
+    """Internal implementation of comparison of two pd.Series"""
 
-    def as_series(s):
-        s = s if isinstance(s, pd.Series) else s._data
+    def drop_columns(s):
         if ignore_columns:
             s = s.droplevel(ignore_columns)
             if not s.index.is_unique:
@@ -25,8 +24,8 @@ def _compare(
         return s
 
     ret = pd.merge(
-        left=as_series(left).rename(index=left_label),
-        right=as_series(right).rename(index=right_label),
+        left=drop_columns(left).rename(index=left_label),
+        right=drop_columns(right).rename(index=right_label),
         how="outer",
         left_index=True,
         right_index=True,
