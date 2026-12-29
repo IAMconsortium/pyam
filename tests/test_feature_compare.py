@@ -46,7 +46,7 @@ def test_compare_relative_difference(test_df):
     clone = test_df.copy()
     clone._data.iloc[0] = 2
 
-    obs = compare(test_df, clone, relative_difference=True)
+    obs = compare(test_df, clone, include_relative_difference=True)
 
     assert obs["relative difference"].to_list() == [-0.5]
 
@@ -55,7 +55,9 @@ def test_compare_ignore_columns(test_df):
     clone = test_df.rename(model={"model_a": "model_b"})
     clone._data.iloc[0] = 2
 
-    obs = compare(test_df, clone, ignore_columns=["model"], relative_difference=True)
+    obs = compare(
+        test_df, clone, ignore_columns=["model"], include_relative_difference=True
+    )
 
     assert obs.index.names == [
         "scenario",

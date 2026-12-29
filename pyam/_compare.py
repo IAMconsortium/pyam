@@ -8,7 +8,7 @@ def _compare(
     left_label="left",
     right_label="right",
     drop_close=True,
-    relative_difference=False,
+    include_relative_difference=False,
     ignore_columns=None,
     **kwargs,
 ):
@@ -33,7 +33,7 @@ def _compare(
     ).dropna(axis=0, how="all")
     if drop_close:
         ret = ret[~np.isclose(ret[left_label], ret[right_label], **kwargs)]
-    if relative_difference:
+    if include_relative_difference:
         ret["relative difference"] = (ret[left_label] - ret[right_label]) / ret[
             right_label
         ]

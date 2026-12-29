@@ -2819,7 +2819,7 @@ def compare(
     left_label="left",
     right_label="right",
     drop_close=True,
-    relative_difference=False,
+    include_relative_difference=False,
     ignore_columns=None,
     **kwargs,
 ):
@@ -2833,7 +2833,7 @@ def compare(
         Column names of the returned :class:`pandas.DataFrame`
     drop_close : bool, optional
         Remove all data where `left` and `right` are close
-    relative_difference : bool, optional
+    include_relative_difference : bool, optional
         Add a column "relative difference", computed as
         `(left - right) / right`
     ignore_columns : list of str, optional
@@ -2854,7 +2854,7 @@ def compare(
         left_label,
         right_label,
         drop_close=drop_close,
-        relative_difference=relative_difference,
+        include_relative_difference=include_relative_difference,
         ignore_columns=ignore_columns,
         **kwargs,
     )
