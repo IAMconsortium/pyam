@@ -1228,6 +1228,9 @@ class IamDataFrame:
 
         Examples
         --------
+        For annual data, ``df.rename(year={2005: 2015})`` moves the 2005 values
+        to 2015, leaving the other years unchanged.
+
         Renaming two variables to the same name sums their values, but only if
         `check_duplicates=False` is set explicitly:
 
@@ -1263,7 +1266,7 @@ class IamDataFrame:
             )
 
         # translate rename mapping to `filter()` arguments
-        filters = {col: _from.keys() for col, _from in mapping.items()}
+        filters = {col: list(_from) for col, _from in mapping.items()}
 
         # if append is True, downselect and append renamed data
         if append:
@@ -1306,7 +1309,6 @@ class IamDataFrame:
             )
 
         ret._data.index = _data_index
-        ret._set_attributes()
 
         # merge using `groupby().sum()` only if duplicates exist
         if has_duplicates:
@@ -1316,6 +1318,7 @@ class IamDataFrame:
         ret._data.sort_index(inplace=True)
         ret.meta.sort_index(inplace=True)
         ret._exclude.sort_index(inplace=True)
+        ret._set_attributes()
 
         if not inplace:
             return ret

@@ -9,6 +9,7 @@ explicitly to ensure symmetry, using the `np.isclose` arguments.
 ## Individual updates
 
 - [#1043](https://github.com/IAMconsortium/pyam/pull/1043) Add (optional) relative difference to `compare_data` function
+- [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats
 
 # Release v4.1.0
 
