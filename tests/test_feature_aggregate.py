@@ -67,6 +67,26 @@ def test_aggregate(simple_df, variable, data):
         assert_iamframe_equal(simple_df.aggregate(variable, method=m), exp)
 
 
+@pytest.mark.parametrize(
+    "method,argument",
+    [
+        ("aggregate", "append"),
+        ("aggregate", "recursive"),
+        ("aggregate_region", "append"),
+        ("aggregate_region", "components"),
+        ("aggregate_region", "drop_negative_weights"),
+    ],
+)
+@pytest.mark.parametrize("value", [None, 0, 1, "False", "True"])
+def test_aggregate_invalid_boolean_argument(simple_df, method, argument, value):
+    # Invalid flag values must be rejected before any aggregation or mutation.
+    df = simple_df.filter(region="World", keep=False)
+    before = df.copy()
+    with pytest.raises(ValueError, match=rf"`{argument}` must be"):
+        getattr(df, method)("Primary Energy", **{argument: value})
+    assert_iamframe_equal(df, before)
+
+
 def test_check_aggregate(simple_df):
     # assert that `check_aggregate` returns None for full data
     assert simple_df.check_aggregate("Primary Energy") is None
@@ -280,10 +300,13 @@ def test_aggregate_region_with_components(simple_df):
     v = "Emissions|CO2"
     assert simple_df.check_aggregate_region(v) is not None
     assert simple_df.check_aggregate_region(v, components=True) is None
+    exp = simple_df.filter(variable=v, region="World")
+    assert_iamframe_equal(simple_df.aggregate_region(v, components=True), exp)
 
     # rename emissions of bunker to test setting components as list
     _df = simple_df.rename(variable={"Emissions|CO2|Bunkers": "foo"})
     assert _df.check_aggregate_region(v, components=["foo"]) is None
+    assert_iamframe_equal(_df.aggregate_region(v, components=["foo"]), exp)
 
 
 def test_aggregate_region_with_weights(simple_df, caplog):

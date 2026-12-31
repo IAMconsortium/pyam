@@ -3,6 +3,9 @@ import pandas as pd
 import pandas.testing as pdt
 import pytest
 
+from pyam import IamDataFrame
+from pyam.utils import META_IDX
+
 EXP_IDX = pd.MultiIndex(
     levels=[["model_a"], ["scen_a", "scen_b"]],
     codes=[[0, 0], [0, 1]],
@@ -180,3 +183,75 @@ def test_set_meta_from_data_nonunique_informative_error(
     match = r"not unique .*\n" + description
     with pytest.raises(ValueError, match=match):
         test_df_year.set_meta_from_data("fail", **filter_args)
+
+
+@pytest.mark.parametrize("char", ["\n", "\t", "\r"])
+def test_set_meta_name_with_formatting_chars_raises(test_df, char):
+    # line breaks and tabs are not allowed in meta column names (see issue #958)
+    with pytest.raises(ValueError, match="Formatting characters"):
+        test_df.set_meta(1, f"foo{char}bar")
+
+
+def test_set_meta_dataframe_with_formatting_chars_raises(test_df):
+    meta = pd.DataFrame({"foo\nbar": [1, 2]}, index=test_df.meta.index)
+    with pytest.raises(ValueError, match="Formatting characters"):
+        test_df.set_meta(meta)
+
+
+@pytest.mark.parametrize("char", ["\n", "\t", "\r"])
+def test_set_meta_str_value_with_formatting_chars_raises(test_df, char):
+    with pytest.raises(ValueError, match="Formatting characters"):
+        test_df.set_meta(f"foo{char}bar", "col")
+    assert "col" not in test_df.meta.columns
+
+
+@pytest.mark.parametrize("char", ["\n", "\t", "\r"])
+def test_set_meta_list_value_with_formatting_chars_raises(test_df, char):
+    with pytest.raises(ValueError, match="Formatting characters"):
+        test_df.set_meta(["ok", f"foo{char}bar"], "col")
+    assert "col" not in test_df.meta.columns
+
+
+@pytest.mark.parametrize("char", ["\n", "\t", "\r"])
+def test_set_meta_series_with_index_formatting_chars_raises(test_df, char):
+    s = pd.Series(["ok", f"foo{char}bar"], index=test_df.meta.index)
+    with pytest.raises(ValueError, match="Formatting characters"):
+        test_df.set_meta(s, "col", index=test_df.meta.index)
+    assert "col" not in test_df.meta.columns
+
+
+@pytest.mark.parametrize("char", ["\n", "\t", "\r"])
+def test_set_meta_dataframe_value_with_formatting_chars_raises(test_df, char):
+    meta = pd.DataFrame({"col": ["ok", f"foo{char}bar"]}, index=test_df.meta.index)
+    with pytest.raises(ValueError, match="Formatting characters"):
+        test_df.set_meta(meta)
+    assert "col" not in test_df.meta.columns
+
+
+def test_init_iamdf_with_meta_formatting_chars_in_col_name_raises(test_pd_df):
+    idx = pd.MultiIndex.from_tuples(
+        [("model_a", "scen_a"), ("model_a", "scen_b")], names=META_IDX
+    )
+    meta = pd.DataFrame({"foo\nbar": [1, 2]}, index=idx)
+    with pytest.raises(ValueError, match="Formatting characters"):
+        IamDataFrame(test_pd_df, meta=meta)
+
+
+def test_init_iamdf_with_meta_formatting_chars_in_value_raises(test_pd_df):
+    idx = pd.MultiIndex.from_tuples(
+        [("model_a", "scen_a"), ("model_a", "scen_b")], names=META_IDX
+    )
+    meta = pd.DataFrame({"col": ["ok", "foo\tbar"]}, index=idx)
+    with pytest.raises(ValueError, match="Formatting characters"):
+        IamDataFrame(test_pd_df, meta=meta)
+
+
+def test_set_meta_valid_str_and_numeric_values(test_df):
+    test_df.set_meta("normal string", "str_col")
+    test_df.set_meta([1, 2.5], "num_col")
+    meta = pd.DataFrame(
+        {"mixed": ["valid", np.nan], "flag": [True, False]}, index=test_df.meta.index
+    )
+    test_df.set_meta(meta)
+    assert (test_df.meta["str_col"] == "normal string").all()
+    assert list(test_df.meta["num_col"]) == [1, 2.5]

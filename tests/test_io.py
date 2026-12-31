@@ -289,6 +289,56 @@ def test_load_meta_empty(test_pd_df):
     assert_iamframe_equal(obs, exp)
 
 
+def test_init_xlsx_meta_col_name_with_formatting_chars_raises(test_pd_df, tmp_path):
+    meta = pd.DataFrame(
+        {
+            "model": ["model_a", "model_a"],
+            "scenario": ["scen_a", "scen_b"],
+            "foo\nbar": [1, 2],
+        }
+    )
+    file = tmp_path / "bad_meta_col.xlsx"
+    with pd.ExcelWriter(file) as writer:
+        test_pd_df.to_excel(writer, sheet_name="data", index=False)
+        meta.to_excel(writer, sheet_name="meta", index=False)
+    with pytest.raises(ValueError, match="Formatting characters"):
+        IamDataFrame(file)
+
+
+@pytest.mark.parametrize("char", ["\n", "\t"])
+def test_init_xlsx_meta_value_with_formatting_chars_raises(test_pd_df, tmp_path, char):
+    meta = pd.DataFrame(
+        {
+            "model": ["model_a", "model_a"],
+            "scenario": ["scen_a", "scen_b"],
+            "col": ["ok", f"foo{char}bar"],
+        }
+    )
+    file = tmp_path / "bad_meta_val.xlsx"
+    with pd.ExcelWriter(file) as writer:
+        test_pd_df.to_excel(writer, sheet_name="data", index=False)
+        meta.to_excel(writer, sheet_name="meta", index=False)
+    with pytest.raises(ValueError, match="Formatting characters"):
+        IamDataFrame(file)
+
+
+@pytest.mark.parametrize("char", ["\n", "\t", "\r"])
+def test_load_meta_csv_value_with_formatting_chars_raises(test_pd_df, tmp_path, char):
+    meta = pd.DataFrame(
+        {
+            "model": ["model_a", "model_a"],
+            "scenario": ["scen_a", "scen_b"],
+            "col": ["ok", f"foo{char}bar"],
+        }
+    )
+    file = tmp_path / "bad_meta_val.csv"
+    meta.to_csv(file, index=False)
+    obs = IamDataFrame(test_pd_df)
+    with pytest.raises(ValueError, match="Formatting characters"):
+        obs.load_meta(file)
+    assert "col" not in obs.meta.columns
+
+
 def test_load_ssp_database_downloaded_file(test_pd_df):
     exp = IamDataFrame(test_pd_df).filter(**FILTER_ARGS).as_pandas()
     file = TEST_DATA_DIR / "test_SSP_database_raw_download.xlsx"
