@@ -33,6 +33,7 @@ The following persons contributed to the development of the |pyam| package:
 - Aesha Ladani `@aeshaladani <https://github.com/aeshaladani>`_
 - Danyil Dorofieiev `@hailrakedofa <https://github.com/hailrakedofa>`_
 - Ceylan Tao `@Ceylan-T <https://github.com/Ceylan-T>`_
+- `@alpargarib <https://github.com/alpargarib>`_
 
 | The core maintenance of the |pyam| package is done by
   the *Scenario Services & Scientific Software* research theme

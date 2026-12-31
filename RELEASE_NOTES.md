@@ -12,6 +12,7 @@ explicitly to ensure symmetry, using the `np.isclose` arguments.
 - [#1039](https://github.com/IAMconsortium/pyam/pull/1039) Stop using deprecated pandas `inplace` argument
 - [#1027](https://github.com/IAMconsortium/pyam/pull/1027) Guard against line breaks and tabs in dimension values and meta column names
 - [#1022](https://github.com/IAMconsortium/pyam/issues/1022) Stop using the pandas `inplace` keyword deprecated in pandas 3.1
+- [#951](https://github.com/IAMconsortium/pyam/issues/951) Fix the plot and compute accessors when initializing an IamDataFrame from another instance
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual data without changing year to floats
 - [#641](https://github.com/IAMconsortium/pyam/issues/641) Validate boolean options in scenario aggregation methods
 
