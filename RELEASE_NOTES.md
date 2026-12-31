@@ -9,6 +9,7 @@ explicitly to ensure symmetry, using the `np.isclose` arguments.
 ## Individual updates
 
 - [#1043](https://github.com/IAMconsortium/pyam/pull/1043) Add (optional) relative difference to `compare_data` function
+- [#1027](https://github.com/IAMconsortium/pyam/pull/1027) Guard against line breaks and tabs in dimension values and meta column names
 - [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual data without changing year to floats
 - [#641](https://github.com/IAMconsortium/pyam/issues/641) Validate boolean options in scenario aggregation methods
 
