@@ -1,3 +1,18 @@
+# Next release
+
+## API changes
+
+The function `compare()` is marked as deprecated and will be removed in a future release.
+Please use `compare_data()` instead. The check for `dropclose` is now implemented
+explicitly to ensure symmetry, using the `np.isclose` arguments.
+
+## Individual updates
+
+- [#1043](https://github.com/IAMconsortium/pyam/pull/1043) Add (optional) relative difference to `compare_data` function
+- [#1027](https://github.com/IAMconsortium/pyam/pull/1027) Guard against line breaks and tabs in dimension values and meta column names
+- [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual data without changing year to floats
+- [#641](https://github.com/IAMconsortium/pyam/issues/641) Validate boolean options in scenario aggregation methods
+
 # Release v4.1.0
 
 ## Highlights
@@ -8,8 +23,7 @@
 
 ## Individual updates
 
-- [#1027](https://github.com/IAMconsortium/pyam/pull/1027) Guard against line breaks and tabs in dimension values and meta column names
-- [#1026](https://github.com/IAMconsortium/pyam/pull/1026) Raise an error when a wide dataframe has a boolean column header
+- [#1026](https://github.com/IAMconsortium/pyam/pull/1026) Raise when a wide dataframe has a boolean column header
 - [#1021](https://github.com/IAMconsortium/pyam/pull/1021) Support year columns given as a mix of `int` and `str`
 - [#1020](https://github.com/IAMconsortium/pyam/pull/1020) Descriptive error non-unique index in `set_meta_from_data()`
 - [#1016](https://github.com/IAMconsortium/pyam/pull/1016) Speed up `filter()` for values missing from the data

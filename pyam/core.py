@@ -23,7 +23,6 @@ except ImportError:
     Package = None
     HAS_DATAPACKAGE = False
 
-from pyam._compare import _compare
 from pyam.aggregation import (
     _aggregate_recursive,
     _aggregate_region,
@@ -31,6 +30,7 @@ from pyam.aggregation import (
     _group_and_agg,
     aggregate_data,
 )
+from pyam.comparison import compare_data
 from pyam.compute import IamComputeAccessor
 from pyam.exceptions import deprecation_warning, format_log_message, raise_data_error
 from pyam.filter import (
@@ -561,7 +561,7 @@ class IamDataFrame:
             raise ValueError("`other` is not an `IamDataFrame` instance")
 
         if (
-            compare(self, other).empty
+            compare_data(self, other).empty
             and self.meta.equals(other.meta)
             and self.exclude.equals(other.exclude)
         ):
@@ -1236,6 +1236,9 @@ class IamDataFrame:
 
         Examples
         --------
+        For annual data, ``df.rename(year={2005: 2015})`` moves the 2005 values
+        to 2015, leaving the other years unchanged.
+
         Renaming two variables to the same name sums their values, but only if
         `check_duplicates=False` is set explicitly:
 
@@ -1271,7 +1274,7 @@ class IamDataFrame:
             )
 
         # translate rename mapping to `filter()` arguments
-        filters = {col: _from.keys() for col, _from in mapping.items()}
+        filters = {col: list(_from) for col, _from in mapping.items()}
 
         # if append is True, downselect and append renamed data
         if append:
@@ -1314,7 +1317,6 @@ class IamDataFrame:
             )
 
         ret._data.index = _data_index
-        ret._set_attributes()
 
         # merge using `groupby().sum()` only if duplicates exist
         if has_duplicates:
@@ -1324,6 +1326,7 @@ class IamDataFrame:
         ret._data.sort_index(inplace=True)
         ret.meta.sort_index(inplace=True)
         ret._exclude.sort_index(inplace=True)
+        ret._set_attributes()
 
         if not inplace:
             return ret
@@ -1499,6 +1502,12 @@ class IamDataFrame:
         :class:`IamDataFrame` or **None**
             Aggregated timeseries data or None if `append=True`.
 
+        Raises
+        ------
+        ValueError
+            If `append` is not a boolean or `recursive` is neither a boolean
+            nor the string 'skip-validate'.
+
         See Also
         --------
         add : Add timeseries data items along an `axis`.
@@ -1510,6 +1519,17 @@ class IamDataFrame:
         for individual components as 0.
 
         """
+
+        if not isinstance(append, bool):
+            raise ValueError(f"`append` must be a boolean, found: {append!r}")
+        if not (
+            isinstance(recursive, bool)
+            or (isinstance(recursive, str) and recursive == "skip-validate")
+        ):
+            raise ValueError(
+                "`recursive` must be a boolean or 'skip-validate', "
+                f"found: {recursive!r}"
+            )
 
         if recursive:
             if components is not None:
@@ -1636,6 +1656,12 @@ class IamDataFrame:
         :class:`IamDataFrame` or **None**
             Aggregated timeseries data or None if `append=True`.
 
+        Raises
+        ------
+        ValueError
+            If `append` or `drop_negative_weights` is not a boolean, or
+            `components` is neither a boolean nor a list of variables.
+
         See Also
         --------
         add : Add timeseries data items `a` and `b` along an `axis`
@@ -1650,6 +1676,20 @@ class IamDataFrame:
         .. _`user guide` : https://nomenclature-iamc.readthedocs.io/en/stable/user_guide.html
 
         """
+        if not isinstance(append, bool):
+            raise ValueError(f"`append` must be a boolean, found: {append!r}")
+        if not isinstance(drop_negative_weights, bool):
+            raise ValueError(
+                f"`drop_negative_weights` must be a boolean, "
+                f"found: {drop_negative_weights!r}"
+            )
+        if not isinstance(components, bool) and (
+            not is_list_like(components) or isinstance(components, dict)
+        ):
+            raise ValueError(
+                f"`components` must be a boolean or a list, found: {components!r}"
+            )
+
         _df = _aggregate_region(
             self,
             variable,
@@ -2828,27 +2868,6 @@ def filter_by_meta(data, df, join_meta=False, **kwargs):
         data.index.name = None
 
     return data
-
-
-def compare(
-    left, right, left_label="left", right_label="right", drop_close=True, **kwargs
-):
-    """Compare the data in two IamDataFrames and return a pandas.DataFrame
-
-    Parameters
-    ----------
-    left, right : IamDataFrames
-        Two :class:`IamDataFrame` instances to be compared
-    left_label, right_label : str, optional
-        Column names of the returned :class:`pandas.DataFrame`
-    drop_close : bool, optional
-        Remove all data where `left` and `right` are close
-    **kwargs : arguments for comparison of values
-        Passed to :func:`numpy.isclose`
-    """
-    return _compare(
-        left, right, left_label, right_label, drop_close=drop_close, **kwargs
-    )
 
 
 def concat(objs, ignore_meta_conflict=False, **kwargs):  # noqa: C901
