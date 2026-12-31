@@ -2,7 +2,7 @@ import pandas.testing as pdt
 
 from pyam import IamDataFrame
 
-from . import compare
+from . import compare_data
 
 
 def assert_iamframe_equal(
@@ -30,7 +30,7 @@ def assert_iamframe_equal(
     -----
     Columns of the *meta* attribute where all values are *nan* are ignored.
     """
-    diff = compare(left, right, **kwargs)
+    diff = compare_data(left, right, **kwargs)
     if not diff.empty:
         msg = "IamDataFrame.data are different: \n {}"
         raise AssertionError(msg.format(diff.head()))

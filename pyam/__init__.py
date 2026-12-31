@@ -5,9 +5,9 @@ from pathlib import Path
 
 import yaml
 
+from pyam.comparison import compare, compare_data
 from pyam.core import (
     IamDataFrame,
-    compare,
     concat,
     filter_by_meta,
     read_datapackage,

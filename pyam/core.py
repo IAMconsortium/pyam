@@ -23,7 +23,6 @@ except ImportError:
     Package = None
     HAS_DATAPACKAGE = False
 
-from pyam._compare import _compare
 from pyam.aggregation import (
     _aggregate_recursive,
     _aggregate_region,
@@ -31,6 +30,7 @@ from pyam.aggregation import (
     _group_and_agg,
     aggregate_data,
 )
+from pyam.comparison import compare_data
 from pyam.compute import IamComputeAccessor
 from pyam.exceptions import deprecation_warning, format_log_message, raise_data_error
 from pyam.filter import (
@@ -560,7 +560,7 @@ class IamDataFrame:
             raise ValueError("`other` is not an `IamDataFrame` instance")
 
         if (
-            compare(self, other).empty
+            compare_data(self, other).empty
             and self.meta.equals(other.meta)
             and self.exclude.equals(other.exclude)
         ):
@@ -2851,27 +2851,6 @@ def filter_by_meta(data, df, join_meta=False, **kwargs):
         data.index.name = None
 
     return data
-
-
-def compare(
-    left, right, left_label="left", right_label="right", drop_close=True, **kwargs
-):
-    """Compare the data in two IamDataFrames and return a pandas.DataFrame
-
-    Parameters
-    ----------
-    left, right : IamDataFrames
-        Two :class:`IamDataFrame` instances to be compared
-    left_label, right_label : str, optional
-        Column names of the returned :class:`pandas.DataFrame`
-    drop_close : bool, optional
-        Remove all data where `left` and `right` are close
-    **kwargs : arguments for comparison of values
-        Passed to :func:`numpy.isclose`
-    """
-    return _compare(
-        left, right, left_label, right_label, drop_close=drop_close, **kwargs
-    )
 
 
 def concat(objs, ignore_meta_conflict=False, **kwargs):  # noqa: C901
