@@ -20,7 +20,7 @@ def get_index_levels(index, level):
 
     # if index is one-dimensional, make sure that the "level" is the name
     if index.name != level:
-        raise KeyError("Index does not have a level {level}")
+        raise KeyError(f"Index does not have a level {level}")
     return list(index)
 
 
