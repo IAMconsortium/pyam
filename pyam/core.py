@@ -23,7 +23,6 @@ except ImportError:
     Package = None
     HAS_DATAPACKAGE = False
 
-from pyam._compare import _compare
 from pyam.aggregation import (
     _aggregate_recursive,
     _aggregate_region,
@@ -31,6 +30,7 @@ from pyam.aggregation import (
     _group_and_agg,
     aggregate_data,
 )
+from pyam.comparison import compare_data
 from pyam.compute import IamComputeAccessor
 from pyam.exceptions import deprecation_warning, format_log_message, raise_data_error
 from pyam.filter import (
@@ -63,6 +63,7 @@ from pyam.utils import (
     ILLEGAL_COLS,
     META_IDX,
     adjust_log_level,
+    check_formatting_chars,
     compare_year_time,
     format_data,
     format_n,
@@ -159,7 +160,7 @@ class IamDataFrame:
         # if meta is given explicitly, verify that index and column names are valid
         if meta is not None:
             if meta.index.names == [None]:
-                meta.set_index(index, inplace=True)
+                meta = meta.set_index(index)
             if not meta.index.names == index:
                 raise ValueError(
                     f"Incompatible `index={index}` with `meta.index={meta.index.names}`"
@@ -460,9 +461,8 @@ class IamDataFrame:
             The modified :class:`IamDataFrame` or None if `inplace=True`.
         """
         ret = self.copy() if not inplace else self
-        ret._data.sort_index(
-            key=compare_year_time if ret.time_col == "year" else None,
-            inplace=True,
+        ret._data = ret._data.sort_index(
+            key=compare_year_time if ret.time_col == "year" else None
         )
         ret._set_attributes()
         if not inplace:
@@ -565,7 +565,7 @@ class IamDataFrame:
             raise ValueError("`other` is not an `IamDataFrame` instance")
 
         if (
-            compare(self, other).empty
+            compare_data(self, other).empty
             and self.meta.equals(other.meta)
             and self.exclude.equals(other.exclude)
         ):
@@ -896,6 +896,7 @@ class IamDataFrame:
 
             meta = meta.loc[self.meta.index.intersection(meta.index)]
             meta.index = meta.index.remove_unused_levels()
+            _check_meta_formatting_chars(meta)
             self.meta = merge_meta(meta, self.meta, ignore_conflict=True)
             return
 
@@ -908,6 +909,8 @@ class IamDataFrame:
         if name in ILLEGAL_COLS:
             raise ValueError(f"Name '{name}' is illegal for meta indicators.")
 
+        check_formatting_chars([name], "`meta` column name")
+
         # check if meta has a valid index and use it for further workflow
         if (
             hasattr(meta, "index")
@@ -918,7 +921,9 @@ class IamDataFrame:
 
         # if no valid index is provided, add meta as new column `name` and exit
         if index is None:
-            self.meta[name] = list(meta) if is_list_like(meta) else meta
+            values = list(meta) if is_list_like(meta) else [meta]
+            check_formatting_chars(values, f"`meta` column '{name}'")
+            self.meta[name] = values if is_list_like(meta) else meta
             return
 
         # use meta.index if index arg is an IamDataFrame
@@ -947,6 +952,8 @@ class IamDataFrame:
         diff = meta.index.difference(self.meta.index)
         if not diff.empty:
             raise ValueError(f"Adding meta for non-existing scenarios:\n{diff}")
+
+        check_formatting_chars(meta[name].unique(), f"`meta` column '{name}'")
 
         if name in self.meta.columns:
             self.meta[name] = meta[name].combine_first(self.meta[name])
@@ -1320,9 +1327,9 @@ class IamDataFrame:
             ret._data = ret._data.reset_index().groupby(ret.dimensions).sum().value
 
         # quickfix for issue 811, to be removed when tackling issue 812
-        ret._data.sort_index(inplace=True)
-        ret.meta.sort_index(inplace=True)
-        ret._exclude.sort_index(inplace=True)
+        ret._data = ret._data.sort_index()
+        ret.meta = ret.meta.sort_index()
+        ret._exclude = ret._exclude.sort_index()
         ret._set_attributes()
 
         if not inplace:
@@ -1499,6 +1506,12 @@ class IamDataFrame:
         :class:`IamDataFrame` or **None**
             Aggregated timeseries data or None if `append=True`.
 
+        Raises
+        ------
+        ValueError
+            If `append` is not a boolean or `recursive` is neither a boolean
+            nor the string 'skip-validate'.
+
         See Also
         --------
         add : Add timeseries data items along an `axis`.
@@ -1510,6 +1523,17 @@ class IamDataFrame:
         for individual components as 0.
 
         """
+
+        if not isinstance(append, bool):
+            raise ValueError(f"`append` must be a boolean, found: {append!r}")
+        if not (
+            isinstance(recursive, bool)
+            or (isinstance(recursive, str) and recursive == "skip-validate")
+        ):
+            raise ValueError(
+                "`recursive` must be a boolean or 'skip-validate', "
+                f"found: {recursive!r}"
+            )
 
         if recursive:
             if components is not None:
@@ -1636,6 +1660,12 @@ class IamDataFrame:
         :class:`IamDataFrame` or **None**
             Aggregated timeseries data or None if `append=True`.
 
+        Raises
+        ------
+        ValueError
+            If `append` or `drop_negative_weights` is not a boolean, or
+            `components` is neither a boolean nor a list of variables.
+
         See Also
         --------
         add : Add timeseries data items `a` and `b` along an `axis`
@@ -1650,6 +1680,20 @@ class IamDataFrame:
         .. _`user guide` : https://nomenclature-iamc.readthedocs.io/en/stable/user_guide.html
 
         """
+        if not isinstance(append, bool):
+            raise ValueError(f"`append` must be a boolean, found: {append!r}")
+        if not isinstance(drop_negative_weights, bool):
+            raise ValueError(
+                f"`drop_negative_weights` must be a boolean, "
+                f"found: {drop_negative_weights!r}"
+            )
+        if not isinstance(components, bool) and (
+            not is_list_like(components) or isinstance(components, dict)
+        ):
+            raise ValueError(
+                f"`components` must be a boolean or a list, found: {components!r}"
+            )
+
         _df = _aggregate_region(
             self,
             variable,
@@ -2036,7 +2080,7 @@ class IamDataFrame:
                 msg = "Only yearly data after filtering, time-domain changed to 'year'."
                 logger.info(msg)
 
-        ret._data.sort_index(inplace=True)
+        ret._data = ret._data.sort_index()
 
         # downselect `meta` dataframe
         idx = make_index(ret._data, cols=self.index.names)
@@ -2722,7 +2766,7 @@ class IamDataFrame:
             return
 
         # set index, check consistency between existing index and meta
-        meta.set_index(self.index.names, inplace=True)
+        meta = meta.set_index(self.index.names)
 
         missing = self.index.difference(meta.index)
         invalid = meta.index.difference(self.index)
@@ -2741,6 +2785,8 @@ class IamDataFrame:
             )
             meta = meta.loc[self.meta.index.intersection(meta.index)]
 
+        _check_meta_formatting_chars(meta)
+
         # in pyam < 2.0, an "exclude" columns was part of the `meta` attribute
         # this section ensures compatibility with xlsx files created with pyam < 2.0
         if "exclude" in meta.columns:
@@ -2751,10 +2797,17 @@ class IamDataFrame:
             self._exclude = merge_exclude(
                 meta.exclude, self.exclude, ignore_conflict=ignore_conflict
             )
-            meta.drop(columns="exclude", inplace=True)
+            meta = meta.drop(columns="exclude")
 
         # merge imported meta indicators
         self.meta = merge_meta(meta, self.meta, ignore_conflict=ignore_conflict)
+
+
+def _check_meta_formatting_chars(meta):
+    """Validate meta column names and string values for formatting characters"""
+    check_formatting_chars(meta.columns, "`meta` column names")
+    for col in meta.columns:
+        check_formatting_chars(meta[col].unique(), f"`meta` column '{col}'")
 
 
 def _meta_idx(data):
@@ -2819,27 +2872,6 @@ def filter_by_meta(data, df, join_meta=False, **kwargs):
         data.index.name = None
 
     return data
-
-
-def compare(
-    left, right, left_label="left", right_label="right", drop_close=True, **kwargs
-):
-    """Compare the data in two IamDataFrames and return a pandas.DataFrame
-
-    Parameters
-    ----------
-    left, right : IamDataFrames
-        Two :class:`IamDataFrame` instances to be compared
-    left_label, right_label : str, optional
-        Column names of the returned :class:`pandas.DataFrame`
-    drop_close : bool, optional
-        Remove all data where `left` and `right` are close
-    **kwargs : arguments for comparison of values
-        Passed to :func:`numpy.isclose`
-    """
-    return _compare(
-        left, right, left_label, right_label, drop_close=drop_close, **kwargs
-    )
 
 
 def concat(objs, ignore_meta_conflict=False, **kwargs):  # noqa: C901

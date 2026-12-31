@@ -714,7 +714,7 @@ def box(df, y="value", x=None, by=None, legend=True, title=None, ax=None, **kwar
             df[by].cat.set_categories(list(palette), inplace=True)
             kwargs["palette"] = palette
         else:
-            df.sort_values(by, inplace=True)
+            df = df.sort_values(by)
 
     if ax is None:
         fig, ax = plt.subplots()
@@ -865,7 +865,7 @@ def scatter(  # noqa: C901
         )
 
     # drop nan
-    data.dropna(inplace=True)
+    data = data.dropna()
 
     # create a plotting axes (if not given as kwarg)
     if ax is None:

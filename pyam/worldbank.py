@@ -47,8 +47,8 @@ def read_worldbank(model="World Bank", scenario="WDI", **kwargs) -> IamDataFrame
 
     data: pd.DataFrame = wbdata.get_dataframe(**kwargs)
     value = data.columns
-    data.reset_index(inplace=True)
-    data.rename(columns={"date": "year"}, inplace=True)
+    data = data.reset_index()
+    data = data.rename(columns={"date": "year"})
     df = IamDataFrame(
         data,
         model=model,

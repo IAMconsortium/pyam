@@ -33,7 +33,7 @@ def test_data_sort_mixed_time_domain(test_df_year, inplace):
     # TODO implement mixed df in conftest.py
     mixed_data = test_df_year.data
     mixed_data.year.replace({2005: datetime(2005, 1, 1, 0, 0)}, inplace=True)
-    mixed_data.rename(columns={"time": "year"}, inplace=True)
+    mixed_data = mixed_data.rename(columns={"time": "year"})
 
     # revert order of _data
     df = IamDataFrame(mixed_data.iloc[[5, 4, 3, 2, 1, 0]])

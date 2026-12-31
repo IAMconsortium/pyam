@@ -79,7 +79,7 @@ def test_cast_with_model_arg_raises():
 
 def test_cast_with_model_arg(test_df):
     df = test_df.timeseries().reset_index()
-    df.rename(columns={"model": "foo"}, inplace=True)
+    df = df.rename(columns={"model": "foo"})
 
     df = IamDataFrame(df, model="foo")
     pdt.assert_series_equal(df._data, test_df._data, check_like=True)

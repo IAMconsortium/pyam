@@ -34,6 +34,9 @@ REQUIRED_COLS = ["region", "variable", "unit"]
 # illegal terms for data/meta column names to prevent attribute conflicts
 ILLEGAL_COLS = ["data", "meta", "level", "exclude", "measurand", ""]
 
+# formatting characters (line break, carriage return, tab) are not allowed in labels
+FORMATTING_CHARS = re.compile(r"[\n\r\t]")
+
 # dictionary to translate column count to Excel column names
 NUMERIC_TO_STR = dict(
     zip(
@@ -220,10 +223,10 @@ def _knead_data(df, **kwargs):
             )
 
         if is_str(value) and value in df:
-            df.rename(columns={value: col}, inplace=True)
+            df = df.rename(columns={value: col})
         elif is_list_like(value) and all([c in df.columns for c in value]):
             df[col] = df.apply(lambda x: concat_with_pipe(x, cols=value), axis=1)
-            df.drop(value, axis=1, inplace=True)
+            df = df.drop(value, axis=1)
         elif is_str(value):
             df[col] = value
         else:
@@ -236,7 +239,7 @@ def _format_from_legacy_database(df):
     """Process data from legacy databases (SSP and earlier)"""
 
     logger.info("Ignoring notes column in `data`.")
-    df.drop(columns="notes", inplace=True)
+    df = df.drop(columns="notes")
     col = df.columns[0]  # first column has database copyright notice
     df = df[~df[col].str.contains("database", case=False)]
     if "scenario" in df.columns and "model" not in df.columns:
@@ -361,8 +364,28 @@ def _format_data_to_series(df, index):
     return df, time_col, extra_cols
 
 
+def find_formatting_chars(labels):
+    """Return all str-labels that contain a line break, carriage return or tab"""
+    return [i for i in labels if isinstance(i, str) and FORMATTING_CHARS.search(i)]
+
+
+def check_formatting_chars(labels, description):
+    """Raise ValueError if any str-label contains a line break or tab"""
+    if illegal := find_formatting_chars(labels):
+        raise ValueError(
+            f"Formatting characters (line break or tab) in {description}: "
+            + ", ".join(repr(i) for i in illegal)
+        )
+
+
 def _check_data(df, time_col):
-    """Validate data series for infinite values, duplicates, and emptiness"""
+    """Validate data series for formatting characters, infinite values, duplicates,
+    and emptiness"""
+
+    # check that column names and dimension values do not contain line breaks or tabs
+    check_formatting_chars(df.index.names, "column names")
+    for name in df.index.names:
+        check_formatting_chars(get_index_levels(df.index, name), f"'{name}' columns")
 
     # check for infinite values
     inf_rows = np.isinf(df)
@@ -429,9 +452,7 @@ def format_data(df, index, **kwargs):  # noqa: C901
             df = _knead_data(df, **kwargs)
 
         # all lower case
-        df.rename(
-            columns={c: str(c).lower() for c in df.columns if is_str(c)}, inplace=True
-        )
+        df = df.rename(columns={c: str(c).lower() for c in df.columns if is_str(c)})
 
         if "notes" in df.columns:  # this came from a legacy database (SSP or earlier)
             df = _format_from_legacy_database(df)

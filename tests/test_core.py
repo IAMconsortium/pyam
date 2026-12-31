@@ -1,4 +1,5 @@
 import logging
+import warnings
 from datetime import datetime
 
 import numpy as np
@@ -159,6 +160,50 @@ def test_init_df_with_mixed_int_str_year_cols(test_pd_df):
     )
 
 
+@pytest.mark.parametrize("char", ["\n", "\t", "\r"])
+@pytest.mark.parametrize("dimension", IAMC_IDX)
+def test_init_df_with_formatting_chars_in_dimension_raises(test_pd_df, dimension, char):
+    # line breaks and tabs are not allowed in dimension values (see issue #958)
+    test_pd_df.loc[0, dimension] = f"foo{char}bar"
+    msg = f"Formatting characters .* in '{dimension}' columns"
+    with pytest.raises(ValueError, match=msg):
+        IamDataFrame(test_pd_df)
+
+
+def test_init_df_with_formatting_chars_in_extra_col_raises(test_pd_df):
+    test_pd_df["extra"] = ["a", "b\tc", "d"]
+    with pytest.raises(ValueError, match="in 'extra' columns"):
+        IamDataFrame(test_pd_df)
+
+
+def test_init_df_with_formatting_chars_in_multiindex_raises(test_pd_df):
+    # test the fast-pass for data that has the index as a pd.MultiIndex
+    test_pd_df.loc[0, "variable"] = "foo\nbar"
+    with pytest.raises(ValueError, match="in 'variable' columns"):
+        IamDataFrame(test_pd_df.set_index(IAMC_IDX))
+
+
+@pytest.mark.parametrize("col", ["foo\nbar", "foo\tbar"])
+def test_init_long_df_with_formatting_chars_in_col_name_raises(test_df, col):
+    _df = test_df.data.copy()
+    _df[col] = "a"
+    with pytest.raises(ValueError, match="Formatting characters .* in column names"):
+        IamDataFrame(_df)
+
+
+def test_init_wide_df_with_formatting_chars_in_col_name_raises(test_pd_df):
+    test_pd_df["foo\tbar"] = ["a", "b", "c"]
+    with pytest.raises(ValueError, match="Formatting characters .* in column names"):
+        IamDataFrame(test_pd_df)
+
+
+def test_init_multiindex_with_formatting_chars_in_col_name_raises(test_pd_df):
+    test_pd_df["foo\nbar"] = ["a", "b", "c"]
+    _df = test_pd_df.set_index(IAMC_IDX + ["foo\nbar"])
+    with pytest.raises(ValueError, match="Formatting characters .* in column names"):
+        IamDataFrame(_df)
+
+
 @pytest.mark.parametrize("header", [True, False, np.True_])
 def test_init_df_with_bool_column_header_raises(test_pd_df, header):
     # a boolean column header must not be cast to year 0 or 1 (see issue #1023)
@@ -273,7 +318,7 @@ def test_init_df_with_meta_incompatible_index_raises(test_pd_df):
 
 def test_init_df_with_custom_index(test_pd_df):
     # rename 'model' column and add a version column to the dataframe
-    test_pd_df.rename(columns={"model": "source"}, inplace=True)
+    test_pd_df = test_pd_df.rename(columns={"model": "source"})
     test_pd_df["version"] = [1, 2, 3]
 
     # initialize with custom index columns, check that index is set correctly
@@ -839,3 +884,15 @@ def test_offset(test_df, padding):
 def test_offset_not_time(test_df):
     pytest.raises(ValueError, test_df.offset, variable="foo")
     pytest.raises(ValueError, test_df.offset, year=2015, variable="foo")
+
+
+def test_no_pandas_inplace_deprecation(test_pd_df):
+    """Check that no deprecated pandas `inplace` keyword is used (see #1022)"""
+    meta = pd.DataFrame([["model_a", "scen_a", 1]], columns=META_IDX + ["number"])
+
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message="The inplace keyword")
+
+        df = IamDataFrame(test_pd_df, meta=meta)
+        df.filter(scenario="scen_a").rename(scenario={"scen_a": "scen_c"})
+        df.sort_data()

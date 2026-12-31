@@ -354,7 +354,7 @@ class Connection:
 
         # remove "exclude" column when querying from an ixmp (legacy) IIASA database
         if "exclude" in meta.columns:
-            meta.drop(columns="exclude", inplace=True)
+            meta = meta.drop(columns="exclude")
 
         return meta.set_index(META_IDX + ([] if default_only else ["version"]))
 
@@ -579,12 +579,12 @@ class Connection:
         if "subannual" in data:
             timeslices = data.subannual.dropna().unique()
             if all([i in [-1, "Year"] for i in timeslices]):
-                data.drop(columns="subannual", inplace=True)
+                data = data.drop(columns="subannual")
 
         # define the index for the IamDataFrame
         if default_only:
             index = META_IDX
-            data.drop(columns="version", inplace=True)
+            data = data.drop(columns="version")
         else:
             index = META_IDX + ["version"]
             logger.info(f"Initializing `IamDataFrame` with non-default index {index}")
@@ -593,7 +593,7 @@ class Connection:
         if meta:
             # 'run_id' is necessary to retrieve data, not returned by default
             if not (is_list_like(meta) and "run_id" in meta):
-                _meta.drop(columns="run_id", inplace=True)
+                _meta = _meta.drop(columns="run_id")
             return IamDataFrame(data, meta=_meta, index=index)
         else:
             return IamDataFrame(data, index=index)
