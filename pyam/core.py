@@ -1494,6 +1494,12 @@ class IamDataFrame:
         :class:`IamDataFrame` or **None**
             Aggregated timeseries data or None if `append=True`.
 
+        Raises
+        ------
+        ValueError
+            If `append` is not a boolean or `recursive` is neither a boolean
+            nor the string 'skip-validate'.
+
         See Also
         --------
         add : Add timeseries data items along an `axis`.
@@ -1505,6 +1511,17 @@ class IamDataFrame:
         for individual components as 0.
 
         """
+
+        if not isinstance(append, bool):
+            raise ValueError(f"`append` must be a boolean, found: {append!r}")
+        if not (
+            isinstance(recursive, bool)
+            or (isinstance(recursive, str) and recursive == "skip-validate")
+        ):
+            raise ValueError(
+                "`recursive` must be a boolean or 'skip-validate', "
+                f"found: {recursive!r}"
+            )
 
         if recursive:
             if components is not None:
@@ -1631,6 +1648,12 @@ class IamDataFrame:
         :class:`IamDataFrame` or **None**
             Aggregated timeseries data or None if `append=True`.
 
+        Raises
+        ------
+        ValueError
+            If `append` or `drop_negative_weights` is not a boolean, or
+            `components` is neither a boolean nor a list of variables.
+
         See Also
         --------
         add : Add timeseries data items `a` and `b` along an `axis`
@@ -1645,6 +1668,20 @@ class IamDataFrame:
         .. _`user guide` : https://nomenclature-iamc.readthedocs.io/en/stable/user_guide.html
 
         """
+        if not isinstance(append, bool):
+            raise ValueError(f"`append` must be a boolean, found: {append!r}")
+        if not isinstance(drop_negative_weights, bool):
+            raise ValueError(
+                f"`drop_negative_weights` must be a boolean, "
+                f"found: {drop_negative_weights!r}"
+            )
+        if not isinstance(components, bool) and (
+            not is_list_like(components) or isinstance(components, dict)
+        ):
+            raise ValueError(
+                f"`components` must be a boolean or a list, found: {components!r}"
+            )
+
         _df = _aggregate_region(
             self,
             variable,

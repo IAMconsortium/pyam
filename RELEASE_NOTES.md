@@ -9,7 +9,8 @@ explicitly to ensure symmetry, using the `np.isclose` arguments.
 ## Individual updates
 
 - [#1043](https://github.com/IAMconsortium/pyam/pull/1043) Add (optional) relative difference to `compare_data` function
-- [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual coordinates without changing year labels to floats
+- [#752](https://github.com/IAMconsortium/pyam/issues/752) Fix renaming annual data without changing year to floats
+- [#641](https://github.com/IAMconsortium/pyam/issues/641) Validate boolean options in scenario aggregation methods
 
 # Release v4.1.0
 
@@ -21,7 +22,8 @@ explicitly to ensure symmetry, using the `np.isclose` arguments.
 
 ## Individual updates
 
-- [#1026](https://github.com/IAMconsortium/pyam/pull/1026) Raise an error when a wide dataframe has a boolean column header
+- [#1026](https://github.com/IAMconsortium/pyam/pull/1026) Raise an error when a wide dataframe has a boolean column
+  header
 - [#1021](https://github.com/IAMconsortium/pyam/pull/1021) Support year columns given as a mix of `int` and `str`
 - [#1020](https://github.com/IAMconsortium/pyam/pull/1020) Descriptive error non-unique index in `set_meta_from_data()`
 - [#1016](https://github.com/IAMconsortium/pyam/pull/1016) Speed up `filter()` for values missing from the data
