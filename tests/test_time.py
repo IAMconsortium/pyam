@@ -105,7 +105,7 @@ def test_swap_time_to_year(test_df, inplace):
 def test_swap_time_to_year_subannual(test_pd_df, columns, subannual, dates, inplace):
     """Swap time column for year (int) keeping subannual resolution as extra-column"""
 
-    test_pd_df.rename({2005: columns[0], 2010: columns[1]}, axis=1, inplace=True)
+    test_pd_df = test_pd_df.rename({2005: columns[0], 2010: columns[1]}, axis=1)
 
     # check swapping time for year
     df = IamDataFrame(test_pd_df)

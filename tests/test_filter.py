@@ -283,7 +283,7 @@ def test_filter_index(test_df):
 
 def test_filter_index_with_custom_index(test_pd_df):
     # rename 'model' column and add a version column to the dataframe
-    test_pd_df.rename(columns={"model": "source"}, inplace=True)
+    test_pd_df = test_pd_df.rename(columns={"model": "source"})
     test_pd_df["version"] = [1, 2, 3]
     index = ["source", "scenario", "version"]
     df = IamDataFrame(test_pd_df, index=index)

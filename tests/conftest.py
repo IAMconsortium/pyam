@@ -64,7 +64,7 @@ META_DF = pd.DataFrame(
         ["model_a", "scen_b", 2, np.nan],
     ],
     columns=META_IDX + META_COLS,
-)
+).set_index(META_IDX)
 
 FULL_FEATURE_DF = pd.DataFrame(
     [
@@ -206,7 +206,7 @@ def test_df_index():
 def simple_df(request):
     _df = FULL_FEATURE_DF.copy()
     if request.param == "datetime":
-        _df.rename(DTS_MAPPING, axis="columns", inplace=True)
+        _df = _df.rename(DTS_MAPPING, axis="columns")
     df = IamDataFrame(model="model_a", scenario="scen_a", data=_df)
     df.set_meta("foo", "string")
     yield df

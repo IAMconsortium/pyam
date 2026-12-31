@@ -78,7 +78,7 @@ def read_ixmp4(
         )
         meta_version["key"] = "version"
         meta = pd.concat([meta.drop(columns="version"), meta_version])
-        data.drop(columns="version", inplace=True)
+        data = data.drop(columns="version")
     else:
         index = ["model", "scenario", "version"]
 

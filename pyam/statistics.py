@@ -184,7 +184,7 @@ class Statistics:
             _stats = pd.concat([_stats], keys=[self.col], names=[""], axis=0)
             if self.rows:
                 _stats["row"] = row
-                _stats.set_index("row", append=True, inplace=True)
+                _stats = _stats.set_index("row", append=True)
             _stats.index.names = [""] * 3 if self.rows else [""] * 2
 
         # describe with filter feature

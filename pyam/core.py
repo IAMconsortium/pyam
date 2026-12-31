@@ -158,7 +158,7 @@ class IamDataFrame:
         # if meta is given explicitly, verify that index and column names are valid
         if meta is not None:
             if meta.index.names == [None]:
-                meta.set_index(index, inplace=True)
+                meta = meta.set_index(index)
             if not meta.index.names == index:
                 raise ValueError(
                     f"Incompatible `index={index}` with `meta.index={meta.index.names}`"
@@ -456,9 +456,8 @@ class IamDataFrame:
             The modified :class:`IamDataFrame` or None if `inplace=True`.
         """
         ret = self.copy() if not inplace else self
-        ret._data.sort_index(
-            key=compare_year_time if ret.time_col == "year" else None,
-            inplace=True,
+        ret._data = ret._data.sort_index(
+            key=compare_year_time if ret.time_col == "year" else None
         )
         ret._set_attributes()
         if not inplace:
@@ -1323,9 +1322,9 @@ class IamDataFrame:
             ret._data = ret._data.reset_index().groupby(ret.dimensions).sum().value
 
         # quickfix for issue 811, to be removed when tackling issue 812
-        ret._data.sort_index(inplace=True)
-        ret.meta.sort_index(inplace=True)
-        ret._exclude.sort_index(inplace=True)
+        ret._data = ret._data.sort_index()
+        ret.meta = ret.meta.sort_index()
+        ret._exclude = ret._exclude.sort_index()
         ret._set_attributes()
 
         if not inplace:
@@ -2076,7 +2075,7 @@ class IamDataFrame:
                 msg = "Only yearly data after filtering, time-domain changed to 'year'."
                 logger.info(msg)
 
-        ret._data.sort_index(inplace=True)
+        ret._data = ret._data.sort_index()
 
         # downselect `meta` dataframe
         idx = make_index(ret._data, cols=self.index.names)
@@ -2762,7 +2761,7 @@ class IamDataFrame:
             return
 
         # set index, check consistency between existing index and meta
-        meta.set_index(self.index.names, inplace=True)
+        meta = meta.set_index(self.index.names)
 
         missing = self.index.difference(meta.index)
         invalid = meta.index.difference(self.index)
@@ -2793,7 +2792,7 @@ class IamDataFrame:
             self._exclude = merge_exclude(
                 meta.exclude, self.exclude, ignore_conflict=ignore_conflict
             )
-            meta.drop(columns="exclude", inplace=True)
+            meta = meta.drop(columns="exclude")
 
         # merge imported meta indicators
         self.meta = merge_meta(meta, self.meta, ignore_conflict=ignore_conflict)
