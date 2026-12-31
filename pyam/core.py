@@ -697,7 +697,7 @@ class IamDataFrame:
         df = df.unstack(level=columns, fill_value=fill_value)
         return df
 
-    def interpolate(self, time, inplace=False, **kwargs):
+    def interpolate(self, time, inplace=False, ignore_missing=False, **kwargs):
         """Interpolate missing values in the timeseries data
 
         This method uses :meth:`pandas.DataFrame.interpolate`,
@@ -712,6 +712,10 @@ class IamDataFrame:
             if True, do operation inplace and return None
         **kwargs
             passed to :meth:`pandas.DataFrame.interpolate`
+        ignore_missing : bool, optional
+            if False (default), raise a ValueError if interpolation does not
+            fill all requested time values for all timeseries; if True, keep
+            any remaining missing values
         """
         ret = self.copy() if not inplace else self
         interp_kwargs = dict(method="slinear", axis=1)
@@ -730,6 +734,22 @@ class IamDataFrame:
         # calculate a separate dataframe with full interpolation
         df = ret.timeseries()
         newdf = df.reindex(columns=columns).interpolate(**interp_kwargs)
+
+        if ignore_missing and newdf[time].isna().any().any():
+            logger.warning(
+                "Interpolation did not fill all requested time values"
+            )
+        if not ignore_missing:
+            missing = newdf[time].isna()
+            if missing.any().any():
+                raise ValueError(
+                    "Interpolation did not fill all requested time values; "
+                    f"missing data for {int(missing.sum().sum())} "
+                    "timeseries/time combination(s), including: "
+                    f"{list(newdf.index[missing.any(axis=1)][:5])}. Pass "
+                    "`ignore_missing=True` to keep the remaining "
+                    "missing values."
+                )
 
         # replace only columns asked for
         for col in time:
