@@ -44,6 +44,8 @@ Meta indicators and other attributes
     In any string filters, '*' is interpreted as wildcard, unless the keyword argument
     *regexp=True* is used; in this case, strings are treated as
     `regular expressions <https://docs.python.org/3/library/re.html>`_.
+    For example, ``filter(scenario="scen_.", regexp=True)`` matches both
+    ``scen_.`` and ``scen_b``, even if the pattern itself is a scenario name.
 
 Methods for filtering and slicing an :class:`IamDataFrame`
 ----------------------------------------------------------
