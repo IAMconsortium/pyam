@@ -318,6 +318,13 @@ def test_filter_by_regexp(test_df):
     assert obs["scenario"].unique() == "scen_a"
 
 
+def test_filter_by_regexp_matching_existing_label(test_df):
+    df = test_df.rename(scenario={"scen_a": "scen_."})
+
+    assert df.filter(scenario="scen_.").scenario == ["scen_."]
+    assert df.filter(scenario="scen_.", regexp=True).scenario == ["scen_.", "scen_b"]
+
+
 def test_filter_by_exclude(test_df):
     index = pd.MultiIndex.from_tuples(
         [("model_a", "scen_a")], names=["model", "scenario"]

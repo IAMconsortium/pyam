@@ -8,6 +8,7 @@ explicitly to ensure symmetry, using the `np.isclose` arguments.
 
 ## Individual updates
 
+- [#1044](https://github.com/IAMconsortium/pyam/pull/1044) Fix missing matches in `filter(regexp=True)` when the pattern is also an index label
 - [#1043](https://github.com/IAMconsortium/pyam/pull/1043) Add (optional) relative difference to `compare_data` function
 - [#1039](https://github.com/IAMconsortium/pyam/pull/1039) Stop using deprecated pandas `inplace` argument
 - [#1027](https://github.com/IAMconsortium/pyam/pull/1027) Guard against line breaks and tabs in dimension values and meta column names

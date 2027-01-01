@@ -586,13 +586,14 @@ def pattern_match(
     _data = data.fillna("") if has_nan else data
 
     for s in values:
-        if return_codes and isinstance(data, pd.Index):
+        # A regex can match other entries even when it is itself an index label.
+        if return_codes and isinstance(data, pd.Index) and not (regexp and is_str(s)):
             try:
                 codes.append(data.get_loc(s))
                 continue
             except KeyError:
                 # without a wildcard, a value missing from `data` cannot match
-                if is_str(s) and not regexp and "*" not in s:
+                if is_str(s) and "*" not in s:
                     continue
 
         if is_str(s):
